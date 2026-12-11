@@ -9,7 +9,7 @@ M3 setup tamperer). All eleven rows were run as one campaign and passed (see "Re
 
 - **Stopped by**: the first control that counts as a defence. The runner's checks before a session
   (`reference_values.py check`, the board check) are a convenience, not a defence, and no row
-  relies on them (owner's decision, 2026-12-01).
+  relies on them (owner's decision).
 - **What happens**: what happens to the action or the evidence (the finding id, or the board's reply).
 - **Session outcome**: the RAE's verdict (`allow`, `restrict`, `deny`, `quarantine`), "no publish"
   for the publish step, or the board's `ERR` code for a request that never becomes a record.

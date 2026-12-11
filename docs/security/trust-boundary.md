@@ -1,7 +1,6 @@
 # Trust boundary
 
-Written 2026-11-29 from the code as it is; rewritten 2026-12-01 as three zones, with the
-host in five parts. The threats are in [`threat-model.md`](threat-model.md); what the
+Three trust zones, with the host in five parts. The threats are in [`threat-model.md`](threat-model.md); what the
 project does not prove is in its sections 6 to 8.
 
 ## The statement

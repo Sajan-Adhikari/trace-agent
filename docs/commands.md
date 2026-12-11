@@ -63,7 +63,7 @@ The verifier reads every key from `trust/keys/`; private keys stay in `secrets/`
 | `trust/keys/verifier_public_key.pem` | software signer (public) | `openssl pkey -pubout` |
 
 Enroll the board's two keys (the board must run `trace_signer`, section 3). The script refuses
-a key that differs from the 2026-10-04 identity dump or from an existing enrollment.
+a key that differs from the identity dump or from an existing enrollment.
 The tracked enrollments are the original board's; for another board see `docs/hardware-bringup.md`,
 "Setting up another board":
 

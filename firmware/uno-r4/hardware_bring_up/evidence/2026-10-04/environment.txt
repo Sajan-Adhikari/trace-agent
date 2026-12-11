@@ -1,7 +1,0 @@
-date: 2026-10-04T19:44:22Z
-board: Arduino UNO R4 WiFi, port /dev/cu.usbmodemC04E3012E3342
-/dev/cu.usbmodemC04E3012E3342   serial   Serial Port (USB) Arduino UNO R4 WiFi arduino:renesas_uno:unor4wifi arduino:renesas_uno
-arduino-cli: arduino-cli  Version: 1.5.1 Commit: Homebrew Date: 2026-06-05T09:39:33Z
-arduino:renesas_uno 1.6.0     1.6.0  Arduino UNO R4 Boards
-sketch: firmware/uno-r4/hardware_bring_up/i2c_probe (git e6fab1f + uncommitted)
-click: ECC608 Trust Click, mikroBUS socket 1, VCC SEL = 3V3 (factory default)

@@ -5,7 +5,7 @@ EAT says which ECC608 signed which TRACE record digest for which challenge. It i
 attestation of the Mac, the VM, the sandbox or the agent.
 
 Standards: RFC 9711 (EAT), RFC 9052 (COSE), RFC 8949 (CBOR), RFC 7638 (JWK thumbprint).
-Claim keys checked against the IANA CWT Claims registry and RFC 9711 on 2026-10-10.
+Claim keys follow the IANA CWT Claims registry and RFC 9711.
 
 ## Profile
 
@@ -22,7 +22,7 @@ ascending order of their encoded bytes (RFC 8949 4.2). Anything else is rejected
 | 1 | 10 | `0A` | `eat_nonce` | bstr, exactly 32 bytes | request `nonce` |
 | 2 | 265 | `19 01 09` | `eat_profile` | tstr, the profile above (45 characters) | firmware constant |
 | 3 | 270 | `19 01 0E` | `swname` | tstr, `trace_signer` | firmware constant |
-| 4 | 271 | `19 01 0F` | `swversion` | array of one tstr: `["3"]`, the firmware version (firmware 2 sent `["2"]`; the protocol is still 2; no scheme) | firmware constant |
+| 4 | 271 | `19 01 0F` | `swversion` | array of one tstr: `["3"]`, the firmware version | firmware constant |
 | 5 | -70001 | `3A 00 01 11 70` | session id | tstr, 1 to 48 characters | request `session` |
 | 6 | -70002 | `3A 00 01 11 71` | recovery epoch | uint, 0 to 4294967295 | request `epoch` |
 | 7 | -70003 | `3A 00 01 11 72` | TRACE record digest `D` | bstr, exactly 32 bytes | request `digest` |

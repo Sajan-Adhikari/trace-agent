@@ -1,8 +1,7 @@
 # Threat model
 
-Written 2026-12-01. Built from the trust architecture in
-[`trust-boundary.md`](trust-boundary.md) and its figure. Every control and test named
-here was checked against the code; nothing was run for this rewrite.
+Built from the trust architecture in [`trust-boundary.md`](trust-boundary.md) and its
+figure. Every control and test named here was checked against the code.
 
 ## 1. The claim
 
@@ -74,8 +73,8 @@ declares.
 
 The runner's checks before a session (`reference_values.py check`, and the board's keys
 against the enrolled ones) are a convenience: they stop a run that would fail anyway. No
-threat below relies on them, and they are not tested as a defence (owner's decision,
-2026-12-01): no threat row cites a preflight test and none is to be added.
+threat below relies on them, and they are not tested as a defence (owner's
+decision): no threat row cites a preflight test and none is to be added.
 
 ## 5. Threats
 

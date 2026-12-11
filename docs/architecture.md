@@ -1,6 +1,6 @@
 # Architecture
 
-Written 2026-11-30 from the code as it is. Trust zones and their checks: `docs/security/trust-boundary.md`.
+Trust zones and their checks: `docs/security/trust-boundary.md`.
 
 ## In one paragraph
 

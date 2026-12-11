@@ -1,7 +1,7 @@
 # Software bill of materials (SBOM)
 
 Every third-party software component this project runs or is built from, with the version that
-was installed on the project Mac on 2026-11-30. The hardware list is in
+is installed on the project Mac. The hardware list is in
 [`hbom/README.md`](hbom/README.md).
 
 A component is listed here if it is part of the running system or changes what is built. Editors,
@@ -56,7 +56,7 @@ Installed by the `Brewfile` but not called by the session pipeline:
 ## 3. `.trace_env`: signing, session record, tests
 
 Python 3.14.2. 23 pinned packages; the environment matches `requirements.txt` exactly
-(`pip freeze` compared on 2026-11-30). `pip` 26.2.1 (MIT) is also in the environment.
+(`pip freeze` compared). `pip` 26.2.1 (MIT) is also in the environment.
 
 | Package | Version | Licence | Direct or needed by | Used for |
 |---|---|---|---|---|
@@ -87,7 +87,7 @@ Python 3.14.2. 23 pinned packages; the environment matches `requirements.txt` ex
 ## 4. `.cmcp_env`: the cMCP gateway
 
 Python 3.14.2. 30 pinned packages; the environment matches `gateway/requirements.txt` exactly
-(`pip freeze` compared on 2026-11-30). `pip` 25.3 (MIT) is also in the environment.
+(`pip freeze` compared). `pip` 25.3 (MIT) is also in the environment.
 
 The project installs one package here, `cmcp-runtime`. Everything else, the Cedar policy engine
 included, is a dependency of it.

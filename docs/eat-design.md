@@ -46,7 +46,7 @@ A hardware run that cannot sign writes no record (no software fallback).
 | Device identity | `kid` plus a private serial claim (-70004). No `ueid`: the 9-byte serial fits none of its types. |
 | Time | No `iat`: the UNO has no trusted clock. Freshness comes from the RAE's nonce, single use and the 900 s window. |
 | Private claims | -70001 session, -70002 epoch, -70003 record digest, -70004 serial. Final; never reused. |
-| Key trust | Trust on first use: both keys read over USB and matched against the 2026-10-04 identity dump (`scripts/enroll_ecc608_key.py`). No revocation. |
+| Key trust | Trust on first use: both keys read over USB and matched against the identity dump (`scripts/enroll_ecc608_key.py`). No revocation. |
 
 ## What the RAE checks
 

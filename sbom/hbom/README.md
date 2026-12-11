@@ -1,9 +1,9 @@
 # Hardware bill of materials (HBOM)
 
-Every physical part this project runs on, as of 2026-11-30. The software list is in
+Every physical part this project runs on. The software list is in
 [`../README.md`](../README.md).
 
-Photo of the assembled signer: [`photos/2026-10-04-uno-r4-wifi-click-shield-ecc608.jpg`](photos/2026-10-04-uno-r4-wifi-click-shield-ecc608.jpg).
+Photo of the assembled signer: [`photos/uno-r4-wifi-click-shield-ecc608.jpg`](photos/uno-r4-wifi-click-shield-ecc608.jpg).
 
 **Source** says where each value comes from: *read* means read from the device by a command,
 *label* means printed on the board, *catalogue* means taken from the maker's product page and
@@ -38,7 +38,7 @@ Three boards stacked, connected to the Mac by one USB-C cable.
 ## 3. Secure elements on the ECC608 Trust Click
 
 All three answered the wake call, report Info `00006005`, and have locked config and data zones
-(read 2026-10-04, `firmware/uno-r4/hardware_bring_up/evidence/2026-10-04/`).
+(read with the `ecc608_identity` sketch).
 
 | I2C address | Device | Serial number | Used for |
 |---|---|---|---|

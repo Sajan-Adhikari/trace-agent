@@ -1,9 +1,7 @@
 # trace_signer USB serial protocol
 
-Firmware: `firmware/uno-r4/trace_signer/`, flashed and tested on the board 2026-10-11 (see
-"Changes from version 1" at the end). Firmware 3 speaks the same protocol; see "Changes in
-firmware 3". The board names one version only, its firmware version, declared in the EAT
-(`swversion`, see [`eat-claims.md`](eat-claims.md)); the banner carries no number. The EAT's
+Firmware: `firmware/uno-r4/trace_signer/`. The board names one version only, its firmware
+version `"3"`, declared in the EAT (`swversion`); the banner carries no number. The EAT's
 claims and bytes are in [`eat-claims.md`](eat-claims.md).
 
 ## Transport
@@ -84,9 +82,8 @@ this order and the first failure is reported.
 | 12 | `eat_build_failed` | the firmware's own EAT builder ran out of buffer (should never happen) |
 | 14 | `sha_self_test_failed` | the firmware's SHA-256 known-answer test at boot failed; `SIGN_EAT` is refused (`SIGN_TRACE` does not use it) |
 
-Codes 10 (`chip_no_wake_36`), 11 (`chip_refused_<op>`) and 13 (`chip_status_<xx>`) were sent by
-firmware 2's own driver. Firmware 3 never sends them, and they are not reused. To see the chip's raw
-status byte, use the `ecc608_identity` sketch.
+Codes 10, 11 and 13 are not used. To see the chip's raw status byte, use the `ecc608_identity`
+sketch.
 
 ## What the board sends to the chip
 
@@ -103,8 +100,7 @@ Only these, all on 0x36, through ArduinoECCX08 1.4.1 behind `chip.h` / `chip.cpp
 known-answer test at boot), so the chip's SHA command is not used. The serial number is read
 once with `serialNumber()` (config-zone Reads) and cached with the slot 0 public key. `chip.cpp`
 is the only code that reaches the library and offers no Write, Lock, private-key GenKey or counter
-operation (checked by `tests/firmware_host/test_chip_boundary.py`). This sequence was shown to
-sign on 0x36 slot 2 on 2026-11-04 (`firmware/uno-r4/hardware_bring_up/evidence/2026-11-04/eccx08_library_test_output.txt`).
+operation (checked by `tests/firmware_host/test_chip_boundary.py`).
 
 ## Example
 
@@ -123,35 +119,3 @@ sign on 0x36 slot 2 on 2026-11-04 (`firmware/uno-r4/hardware_bring_up/evidence/2
 > SIGN slot=0
 < ERR 2 unknown_request
 ```
-
-## Changes from version 1
-
-- Banner `READY trace_signer 2`; the input line limit rises from 96 to 256 bytes.
-- `SIGN_TRACE` now takes `domain nonce session epoch digest` instead of the digest alone.
-- New requests `PUBKEY_EAT` and `SIGN_EAT`.
-- New errors 4 to 9. Code 3 now means only a bad digest; a wrong number of fields (including
-  the extra field that version 1 reported as code 3) is code 2.
-- A version 1 client cannot talk to version 2 firmware, and the reverse. The collector checks
-  the banner.
-
-Version 1 is described in git history (`add-hardware-trace-signing`, commit `f2d18fb` and
-earlier); the board has run version 2 since 2026-10-11.
-
-## Changes in firmware 3
-
-Requests, success replies and the banner (then `READY trace_signer 2`)
-were unchanged, so a client of firmware 2 worked with firmware 3 unchanged.
-
-- The chip is driven by ArduinoECCX08 1.4.1 instead of the firmware's own driver.
-- Signing goes through TempKey (Nonce `0x03`, Sign `0x80`) instead of the Message Digest Buffer
-  (`0x43`, `0xA0`). The signatures are ordinary ES256 either way.
-- Chip failures are one code, `12 chip_failed_<op>`, naming the operation but not the cause.
-  Codes 10, 11 and 13 are retired.
-- The EAT's `swversion` is `"3"`.
-
-## Banner without version (2026-11-24)
-
-The boot banner is `READY trace_signer` (it was `READY trace_signer 2`).
-Nothing else changed: requests, replies, error codes and the EAT bytes are the same, and the firmware
-still declares `swversion` `"3"`, which therefore names both the build before and the build after this
-change. A host accepts a board still printing the old banner through the `PUBKEY_EAT` probe.
