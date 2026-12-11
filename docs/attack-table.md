@@ -1,19 +1,9 @@
 # Attack table
 
-Status: design, revised 2026-12-07. Eleven rows: one approved run, then the attacks of each
+Eleven rows: one approved run, then the attacks of each
 in-scope adversary in `docs/security/threat-model.md` (M1 agent, M2 evidence tamperer,
 M3 setup tamperer). All eleven rows were run as one campaign and passed (see "Results").
 
-Four rows were removed, and the rest are numbered AT-1 to AT-11 without a gap, as in SRS Section 8.4:
-
-- Board nonce and epoch freshness, removed on 2026-12-07: the board forgets both on a reset, so the
-  replay defence is the RAE's ledger (AT-8). Its test stays as SRS IT-002 (`test_broker_freshness.py`,
-  FR-2.6, FR-2.7).
-- Signer disconnected, removed the same day: it is a fault, not an attack, and is not an acceptance test.
-- Result swapped after approval, removed too: the lease's byte check stays tested by SRS IT-005 and
-  ST-005 (FR-5.10).
-- A nonce the RAE never issued, run and passed on 2026-12-07: the ledger checks stay tested by SRS
-  IT-007 and IT-014 (FR-3.6, FR-3.10).
 
 ## How to read a row
 
