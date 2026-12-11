@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# AI-assisted: written with Claude Code (Final Report, Appendix I, Table I.1 row 14).
+# AI-assisted: written with Claude Code (Final Report, Appendix I, Table I.1 row 11).
 # Run one fixture session end to end, outside the sandbox, and collect its evidence in runs/<session-id>/.
 # Usage: ./scripts/run_fixture_session.sh [--scenario NAME] [--signer {hardware,software}] [--port PORT]
 set -euo pipefail

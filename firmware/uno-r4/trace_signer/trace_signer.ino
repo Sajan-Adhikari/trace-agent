@@ -1,4 +1,4 @@
-// AI-assisted: written with Claude Code (Final Report, Appendix I, Table I.1 row 14).
+// AI-assisted: written with Claude Code (Final Report, Appendix I, Table I.1 row 11).
 // Signing broker for the MIKROE ECC608 Trust Click: one request and one reply per line over USB serial.
 // Protocol: firmware/protocol/README.md. EAT bytes: firmware/protocol/eat-claims.md.
 

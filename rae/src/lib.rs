@@ -1,4 +1,4 @@
-// AI-assisted: written with Claude Code (Final Report, Appendix I, Table I.1 row 14).
+// AI-assisted: written with Claude Code (Final Report, Appendix I, Table I.1 row 11).
 pub mod appraisal;
 pub mod args;
 pub mod b64;
