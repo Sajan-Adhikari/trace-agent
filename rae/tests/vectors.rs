@@ -6,7 +6,7 @@ use serde_json::{Value, json};
 use trace_verify::{b64, keys};
 
 fn hw_vector() -> Value {
-    serde_json::from_str(&std::fs::read_to_string(repo().join("firmware/uno-r4/hardware_bring_up/evidence/2026-10-05/sign_test_vector.json")).unwrap()).unwrap()
+    serde_json::from_str(&std::fs::read_to_string(repo().join("firmware/uno-r4/hardware_bring_up/evidence/sign_test_vector.json")).unwrap()).unwrap()
 }
 
 #[test]

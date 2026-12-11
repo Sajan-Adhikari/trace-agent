@@ -16,7 +16,7 @@ from board import Board, BoardError  # noqa: E402
 from agentrust_trace.sign import jwk_thumbprint  # noqa: E402
 
 KEYS_DIR = ROOT / "trust" / "keys"
-WEEK3_DUMP = ROOT / "firmware" / "uno-r4" / "hardware_bring_up" / "evidence" / "2026-10-04" / "ecc608_identity_decoded.json"
+IDENTITY_DUMP = ROOT / "firmware" / "uno-r4" / "hardware_bring_up" / "evidence" / "ecc608_identity_decoded.json"
 DEVICE = "0x36 TFLXTLS TrustFLEX"
 
 SLOTS = {
@@ -45,8 +45,8 @@ def main() -> int:
     cfg = SLOTS[slot]
     enrollment = cfg["file"]
 
-    week3 = json.loads(WEEK3_DUMP.read_text())["devices"][DEVICE]
-    expected = week3["public_keys"][slot]["thumbprint"]
+    dump = json.loads(IDENTITY_DUMP.read_text())["devices"][DEVICE]
+    expected = dump["public_keys"][slot]["thumbprint"]
 
     try:
         with Board(args.port) as signer:
@@ -58,7 +58,7 @@ def main() -> int:
         sys.exit(f"enrollment failed: {exc}")
     thumbprint = jwk_thumbprint(jwk)
     if thumbprint != expected:
-        sys.exit(f"enrollment failed: board reports {thumbprint}, Week 3 dump has {expected} for "
+        sys.exit(f"enrollment failed: board reports {thumbprint}, identity dump has {expected} for "
                  f"{DEVICE} slot {slot}. Wrong board or regenerated slot; investigate before enrolling.")
     if raw == other_raw:
         sys.exit("enrollment failed: the record key (slot 2) and the EAT key (slot 0) are identical; "
@@ -84,13 +84,13 @@ def main() -> int:
         "device": {
             "i2c_address": "0x36",
             "product": "ATECC608C TFLXTLS (TrustFLEX), MIKROE ECC608 Trust Click",
-            "serial": week3["serial"],
+            "serial": dump["serial"],
         },
         "slot": int(slot),
         "slot_policy": cfg["policy"],
         "enrolled_at": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
-        "method": f"Read via trace_signer {cfg['request']} over USB ({port}); identical to the Week 3 "
-                  f"read-only identity dump ({WEEK3_DUMP.relative_to(ROOT)}).",
+        "method": f"Read via trace_signer {cfg['request']} over USB ({port}); identical to the "
+                  f"read-only identity dump ({IDENTITY_DUMP.relative_to(ROOT)}).",
         "trust_basis": "Trust on first use: read from the device over USB on the enrollment date. "
                        "Not proven by a manufacturer certificate chain.",
     })

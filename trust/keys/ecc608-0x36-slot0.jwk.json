@@ -18,6 +18,6 @@
   "slot": 0,
   "slot_policy": "P-256, ExtSig, ReqRandom set, ReqAuth clear, WriteConfig 0 (GenKey cannot regenerate it)",
   "enrolled_at": "2026-10-11T22:11:51+00:00",
-  "method": "Read via trace_signer PUBKEY_EAT over USB (/dev/cu.usbmodemC04E3012E3342); identical to the Week 3 read-only identity dump (firmware/uno-r4/hardware_bring_up/evidence/2026-10-04/ecc608_identity_decoded.json).",
+  "method": "Read via trace_signer PUBKEY_EAT over USB (/dev/cu.usbmodemC04E3012E3342); identical to the read-only identity dump (firmware/uno-r4/hardware_bring_up/evidence/ecc608_identity_decoded.json).",
   "trust_basis": "Trust on first use: read from the device over USB on the enrollment date. Not proven by a manufacturer certificate chain."
 }

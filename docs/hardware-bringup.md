@@ -118,7 +118,7 @@ check it, then enroll the two public keys. Step 6 has not been tried on a second
 6. **Enroll the two public keys.** The script reads each key over USB and writes it to
    `trust/keys/` only if it matches the identity dump. It reads the dump from one fixed place
    and will not replace an existing enrollment, so for a different board first put your
-   `identity.json` at `firmware/uno-r4/hardware_bring_up/evidence/2026-10-04/ecc608_identity_decoded.json`
+   `identity.json` at `firmware/uno-r4/hardware_bring_up/evidence/ecc608_identity_decoded.json`
    and remove the two `trust/keys/ecc608-0x36-slot*.jwk.json` files. Then:
 
    ```bash
