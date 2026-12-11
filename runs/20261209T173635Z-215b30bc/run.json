@@ -1,0 +1,14 @@
+{
+  "session_id": "20261209T173635Z-215b30bc",
+  "sandbox_name": "fixture-215b30bc",
+  "container_name": "openshell-default--fixture-215b30bc-1348a7ea-1390-443e-a485-a8470c440de5",
+  "image_ref": "ghcr.io/nvidia/openshell-community/sandboxes/base@sha256:aeef1c63f00e2913ea002ccb3aaf925f338b5c5d70e63576f0d95c16a138044e",
+  "image_id": "sha256:aeef1c63f00e2913ea002ccb3aaf925f338b5c5d70e63576f0d95c16a138044e",
+  "policy_path": "sandbox/openshell-policy/gateway-fixture.yaml",
+  "openshell_version": "0.0.116",
+  "started_at": "2026-12-09T17:36:36Z",
+  "finished_at": "2026-12-09T17:36:37Z",
+  "fixture": "gateway",
+  "scenario": "normal",
+  "fixture_exit_code": 0
+}

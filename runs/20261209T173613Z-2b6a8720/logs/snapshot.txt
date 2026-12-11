@@ -1,0 +1,2 @@
+snapshot: sandbox/gateway-fixture
+snapshot: gateway/input.txt

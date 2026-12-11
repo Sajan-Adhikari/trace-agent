@@ -1,0 +1,47 @@
+2026-12-09T17:36:36.635Z INFO openshell_sandbox: Starting sandbox
+2026-12-09T17:36:36.637Z INFO openshell_sandbox: Fetching sandbox policy via gRPC
+2026-12-09T17:36:36.648Z OCSF CONFIG:ENRICHED [INFO] Enriched policy with baseline filesystem paths for proxy mode
+2026-12-09T17:36:36.656Z INFO openshell_sandbox: Creating OPA engine from proto policy data
+2026-12-09T17:36:36.658Z INFO openshell_supervisor_network::opa: Configured OPA runtime binary identity mode
+2026-12-09T17:36:36.659Z OCSF CONFIG:CONFIGURED [INFO] OPA runtime binary identity mode configured [source:proto require_binary_identity:true] [source:proto]
+2026-12-09T17:36:36.671Z OCSF CONFIG:LOADED [INFO] Fetched provider environment [env_count:0]
+2026-12-09T17:36:36.672Z OCSF CONFIG:CREATING [INFO] Creating network namespace [ns:sandbox-4bef5fde host_veth:veth-h-4bef5fde sandbox_veth:veth-s-4bef5fde]
+2026-12-09T17:36:36.693Z OCSF CONFIG:CREATED [INFO] Network namespace created [ns:sandbox-4bef5fde host_ip:10.200.0.1 sandbox_ip:10.200.0.2]
+2026-12-09T17:36:36.709Z OCSF CONFIG:INSTALLED [INFO] Bypass detection rules installed [ns:sandbox-4bef5fde]
+2026-12-09T17:36:36.717Z OCSF CONFIG:ENABLED [INFO] TLS termination enabled: ephemeral CA generated
+2026-12-09T17:36:36.717Z INFO openshell_supervisor_network::inference_routes: Fetching inference route bundle from gateway
+2026-12-09T17:36:36.722Z OCSF CONFIG:LOADED [INFO] Loaded inference route bundle [route_count:0 revision:d1fba762150c532c]
+2026-12-09T17:36:36.722Z OCSF CONFIG:WAITING [INFO] Inference route bundle is empty; keeping routing enabled and waiting for refresh
+2026-12-09T17:36:36.722Z OCSF CONFIG:ENABLED [INFO] Inference routing enabled with local execution [route_count:0]
+2026-12-09T17:36:36.753Z OCSF NET:LISTEN [INFO] 10.200.0.1:3128
+2026-12-09T17:36:36.753Z WARN openshell_supervisor_network::proxy: host.openshell.internal maps to a non-link-local IP; trusted-gateway SSRF exemption disabled
+2026-12-09T17:36:36.754Z INFO openshell_supervisor_process::process: Preparing managed workspace
+2026-12-09T17:36:36.760Z INFO openshell_sandbox: OCSF JSONL logging toggled
+2026-12-09T17:36:36.761Z OCSF CONFIG:PROBED [INFO] Landlock filesystem sandbox available [abi:v8 compat:BestEffort ro:7 rw:1]
+2026-12-09T17:36:36.761Z OCSF CONFIG:APPLYING [INFO] Applying Landlock filesystem sandbox [abi:V2 compat:BestEffort ro:7 rw:1]
+2026-12-09T17:36:36.761Z OCSF CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:8 skipped:0]
+2026-12-09T17:36:36.764Z OCSF CONFIG:LOADED [INFO] Acknowledged initial policy revision as loaded [version:2] [hash:a099f5e29c29a2fd6073df8a7365638694b9f0c3c09311aaa3f7e8f9b2184671]
+2026-12-09T17:36:36.765Z OCSF SSH:LISTEN [INFO]
+2026-12-09T17:36:36.765Z OCSF LIFECYCLE:INSTALL [INFO] OpenShell Sandbox Supervisor success
+2026-12-09T17:36:36.765Z INFO openshell_supervisor_process::run: supervisor session task spawned
+2026-12-09T17:36:36.765Z OCSF PROC:LAUNCH [INFO] /bin/bash(36)
+2026-12-09T17:36:36.771Z OCSF NET:OPEN [INFO] host.openshell.internal:17670
+2026-12-09T17:36:36.854Z OCSF NET:OPEN [INFO] [msg:ssh relay open (channel_id=29de9d23-b964-46ba-993f-2bdb36f2c039, target=unix:/run/openshell/ssh.sock)]
+2026-12-09T17:36:36.854Z OCSF SSH:OPEN [INFO] ALLOWED
+2026-12-09T17:36:36.868Z OCSF CONFIG:APPLYING [INFO] Applying Landlock filesystem sandbox [abi:V2 compat:BestEffort ro:7 rw:1]
+2026-12-09T17:36:36.869Z OCSF CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:8 skipped:0]
+2026-12-09T17:36:36.877Z OCSF NET:CLOSE [INFO] [msg:ssh relay closed (channel_id=29de9d23-b964-46ba-993f-2bdb36f2c039, target=unix:/run/openshell/ssh.sock)]
+2026-12-09T17:36:36.910Z OCSF NET:OPEN [INFO] [msg:ssh relay open (channel_id=29ac545c-0952-4544-8529-ed3bd467c45f, target=unix:/run/openshell/ssh.sock)]
+2026-12-09T17:36:36.911Z OCSF SSH:OPEN [INFO] ALLOWED
+2026-12-09T17:36:36.934Z OCSF CONFIG:APPLYING [INFO] Applying Landlock filesystem sandbox [abi:V2 compat:BestEffort ro:7 rw:1]
+2026-12-09T17:36:36.934Z OCSF CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:8 skipped:0]
+2026-12-09T17:36:37.467Z INFO openshell_supervisor_network::run: Container filesystem accessible, resolving policy binary symlinks
+2026-12-09T17:36:37.467Z INFO openshell_supervisor_network::opa: Configured OPA runtime binary identity mode
+2026-12-09T17:36:37.467Z OCSF CONFIG:CONFIGURED [INFO] OPA runtime binary identity mode configured [source:proto require_binary_identity:true] [source:proto]
+2026-12-09T17:36:37.478Z INFO openshell_supervisor_network::run: Policy binary symlink resolution complete (check logs above for per-binary results)
+2026-12-09T17:36:37.602Z OCSF HTTP:POST [INFO] ALLOWED /usr/bin/python3.12(48) -> POST http://host.lima.internal:8443/mcp [policy:cmcp_gateway engine:l7-mcp] [msg:JSONRPC_L7_REQUEST decision=allow rule_methods=tools/call tools=read_file http_method=POST endpoint=host.lima.internal:8...]
+2026-12-09T17:36:37.691Z OCSF HTTP:POST [INFO] ALLOWED /usr/bin/python3.12(48) -> POST http://host.lima.internal:8443/mcp [policy:cmcp_gateway engine:opa]
+2026-12-09T17:36:37.694Z OCSF HTTP:POST [INFO] ALLOWED /usr/bin/python3.12(48) -> POST http://host.lima.internal:8443/mcp [policy:cmcp_gateway engine:l7-mcp] [msg:JSONRPC_L7_REQUEST decision=allow rule_methods=tools/call tools=write_file http_method=POST endpoint=host.lima.internal:...]
+2026-12-09T17:36:37.701Z OCSF HTTP:POST [INFO] ALLOWED /usr/bin/python3.12(48) -> POST http://host.lima.internal:8443/mcp [policy:cmcp_gateway engine:opa]
+2026-12-09T17:36:37.709Z OCSF NET:CLOSE [INFO] [msg:ssh relay closed (channel_id=29ac545c-0952-4544-8529-ed3bd467c45f, target=unix:/run/openshell/ssh.sock)]
+2026-12-09T17:36:46.804Z INFO openshell_sandbox: Flushed activity summary to gateway

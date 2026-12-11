@@ -1,0 +1,37 @@
+Version:      2
+Hash:         a099f5e29c29a2fd6073df8a7365638694b9f0c3c09311aaa3f7e8f9b2184671
+Status:       Effective
+Source:       sandbox
+Config rev:   18154195104247226222
+---
+version: 1
+filesystem_policy:
+  include_workdir: true
+  read_only:
+  - /usr
+  - /lib
+  - /etc
+  - /proc
+  - /dev/urandom
+  - /tmp
+  - /var/log
+landlock:
+  compatibility: best_effort
+network_policies:
+  cmcp_gateway:
+    name: cmcp-gateway
+    endpoints:
+    - host: host.lima.internal
+      path: /mcp
+      port: 8443
+      protocol: mcp
+      enforcement: enforce
+      rules:
+      - allow:
+          method: tools/call
+          tool:
+            any:
+            - read_file
+            - write_file
+    binaries:
+    - path: /usr/bin/python3.12

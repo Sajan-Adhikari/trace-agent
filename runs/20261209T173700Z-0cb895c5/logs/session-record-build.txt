@@ -1,0 +1,3 @@
+statement: runs/20261209T173700Z-0cb895c5/session-provenance.json
+record:    runs/20261209T173700Z-0cb895c5/session-record.trace.json  (subject spiffe://trace-agent.local/sandbox/20261209T173700Z-0cb895c5; verify with trust/keys/ecc608-0x36-slot2.jwk.json)
+eat:       runs/20261209T173700Z-0cb895c5/session-record.eat.cbor

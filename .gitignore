@@ -1,0 +1,52 @@
+# OS
+.DS_Store
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.trace_env/
+.cmcp_env/
+venv/
+
+# Rust
+target/
+
+# Secrets / keys — never commit these
+*.pem
+*.key
+secrets/
+.env
+.git_stale_locks/
+
+# Project plan PDFs — kept locally for reference, not versioned
+Final Project.pdf
+request.pdf
+
+# Per-session run bundles (OCSF logs, manifests, signed records) — archive off-machine
+runs/
+rae/state/
+
+# cMCP gateway runtime state and fixture workspace (rebuilt every gateway session)
+gateway/state/
+gateway/workspace/
+
+# Results published under a capability lease
+published/
+
+# Demonstration logs (scripts/demos/recovery_demo.sh)
+evidence/demos/
+
+# genai-log skill: local state of the Stop hook, SRS backups, Word lock files
+.claude/hooks/genai-log.state
+docs/srs/backups/
+docs/srs/~$*
+
+# Course material and generated copies, kept locally only
+docs/srs/You_need/
+docs/srs/SRS Document_five-area-requirements (review copy).docx
+docs/GenAI_Reporting_Supplement_Fall_2026 (1) (1).pdf
+passed-tests.txt
+
+# Presentation videos, kept locally only
+docs/presentation/video/

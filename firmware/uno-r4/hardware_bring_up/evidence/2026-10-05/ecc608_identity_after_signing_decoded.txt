@@ -1,0 +1,57 @@
+# decode_ecc608.py over firmware/uno-r4/hardware_bring_up/evidence/2026-10-04/ecc608_identity_runs2-3.log + 2026-10-05/ecc608_identity_after_signing.log
+# (run1 of 2026-10-04 excluded: its 0x38 INFO ERR EE is the pre-fix watchdog issue; its CONFIG and PUBKEY lines also diff identical to today's)
+
+=== 0x35 TNGTLS Trust&GO (3 run(s)) ===
+  info/revision : 00006005
+  serial        : 01230C3F614B3BB801
+  I2C addr byte : 0x6A (7-bit 0x35)   chip_mode 0x01
+  locks         : config=LOCKED  data/otp=LOCKED
+  selftest      : ['00', '00', '00']
+  random        : 3/3 runs produced two different values
+  private-key slots:
+    slot  0: P256 SlotConfig 0x0085 KeyConfig 0x0053 [ext_sig, ecdh, req_random, pub_info]  <-- external-digest signing candidate
+             thumbprint G-FbHFq_JIGOuBaB3WdJ-t3CwxgrWF5q1IvgcQlTbgU
+    slot  1: P256 SlotConfig 0x0082 KeyConfig 0x0053 [int_sig, req_random, pub_info]
+             thumbprint jGQ2q1YVKvXzzjmwBzYNkh4pTz74CefY7e_Gkqji4JY
+    slot  2: P256 SlotConfig 0x2085 KeyConfig 0x0073 [ext_sig, ecdh, req_random, pub_info]  <-- external-digest signing candidate
+             thumbprint gzn87ows1HleQ8jFUUh_G0Scr0ERvMtMr734bNbKTSA
+    slot  3: P256 SlotConfig 0x2085 KeyConfig 0x0073 [ext_sig, ecdh, req_random, pub_info]  <-- external-digest signing candidate
+             thumbprint anaVOPt5lersYtjvQ8m-VjbwQAv6oR9QQXTGkpJvBy0
+    slot  4: P256 SlotConfig 0x2085 KeyConfig 0x0073 [ext_sig, ecdh, req_random, pub_info]  <-- external-digest signing candidate
+             thumbprint MHA7qy1RmYnjYscUrYqjyrCH6tOjnn_YaTxkHzLuM8E
+
+=== 0x36 TFLXTLS TrustFLEX (3 run(s)) ===
+  info/revision : 00006005
+  serial        : 012311FE6E4680DD01
+  I2C addr byte : 0x6C (7-bit 0x36)   chip_mode 0x01
+  locks         : config=LOCKED  data/otp=LOCKED
+  selftest      : ['00', '00', '00']
+  random        : 3/3 runs produced two different values
+  private-key slots:
+    slot  0: P256 SlotConfig 0x0085 KeyConfig 0x0053 [ext_sig, ecdh, req_random, pub_info]  <-- external-digest signing candidate
+             thumbprint -JJHvOJWgYPSgh2kzMFRBMItxPSPm23pKYEEQRSeVqs
+    slot  1: P256 SlotConfig 0x0082 KeyConfig 0x0053 [int_sig, req_random, pub_info]
+             thumbprint r5NUo0xmFicykxyqLFu6j6Dw6M7blH2Z0SsAdff8DZY
+    slot  2: P256 SlotConfig 0x2085 KeyConfig 0x0073 [ext_sig, ecdh, req_random, pub_info]  <-- external-digest signing candidate
+             thumbprint eDhZAsj74Z73fjxkP2s1NlZS43jqNQLwpY9DYL8d84M
+    slot  3: P256 SlotConfig 0x2085 KeyConfig 0x0073 [ext_sig, ecdh, req_random, pub_info]  <-- external-digest signing candidate
+             thumbprint 5zp2BAqxjskBu0rLIMYgTXkXF6Kl39BccB7-4mUx6Dg
+    slot  4: P256 SlotConfig 0x2085 KeyConfig 0x0073 [ext_sig, ecdh, req_random, pub_info]  <-- external-digest signing candidate
+             thumbprint p5CevBZW9hbh1fjSUThfvfe3Pv4B0DpwyMkIgP_LpLY
+
+=== 0x38 TMNGTLS TrustMANAGER (3 run(s)) ===
+  info/revision : 00006005
+  serial        : 012387B5BEB1CAD601
+  I2C addr byte : 0x70 (7-bit 0x38)   chip_mode 0x01
+  locks         : config=LOCKED  data/otp=LOCKED
+  selftest      : ['00', '00', '00']
+  random        : 3/3 runs produced two different values
+  private-key slots:
+    slot  0: P256 SlotConfig 0x2485 KeyConfig 0x0073 [ext_sig, ecdh, req_random, pub_info]  <-- external-digest signing candidate
+             thumbprint O_-Cg7u6PMytNqK2HKcrjgDLti9oWI3TBKFG5ej1UPE
+    slot  1: P256 SlotConfig 0x0082 KeyConfig 0x0031 [int_sig]
+             public key: ERR F
+    slot  3: P256 SlotConfig 0x2085 KeyConfig 0x0073 [ext_sig, ecdh, req_random, pub_info]  <-- external-digest signing candidate
+             thumbprint OTFaF-FXpSWoEiubaoBIsqE3yN6hFD7gAm0DGLaYBUk
+
+RESULT: PASS (0 failure(s), 3 run(s))

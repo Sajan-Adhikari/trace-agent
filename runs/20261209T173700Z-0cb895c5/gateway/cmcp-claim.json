@@ -1,0 +1,94 @@
+{
+  "cmcp_version": "1.0",
+  "trace": {
+    "eat_profile": "tag:agentrust-io.com,2026:trace-v0.2",
+    "iat": 1796837837,
+    "subject": "spiffe://cmcp.gateway/tee/57333c8126f7d60e",
+    "runtime": {
+      "platform": "software-only",
+      "measurement": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "firmware_version": "software-only-dev-mode"
+    },
+    "policy": {
+      "bundle_hash": "sha256:cb637b9df8ec7623416084a0eef769629360ffa05cab7ce47fbc987c9ab9d2d6",
+      "enforcement_mode": "enforce",
+      "version": "1.0.0"
+    },
+    "data_class": "public",
+    "tool_transcript": {
+      "hash": "sha256:4e5678e548dcc7156714121553d8e7fe60fdd48f73402c970cc8480fc3d4a520",
+      "call_count": 3,
+      "entries": [
+        {
+          "tool_name": "read_file",
+          "data_class": "public",
+          "decision": "allow"
+        },
+        {
+          "tool_name": "write_file",
+          "data_class": "public",
+          "decision": "allow"
+        },
+        {
+          "tool_name": "read_file",
+          "data_class": "public",
+          "decision": "deny"
+        }
+      ]
+    },
+    "cnf": {
+      "jwk": {
+        "kty": "OKP",
+        "crv": "Ed25519",
+        "x": "VzM8gSb31g7Lyn_MdDPu0oJhafl3a3slVWhZ-3ldIpo",
+        "kid": "cmcp-57333c81"
+      }
+    }
+  },
+  "gateway": {
+    "session_id": "047eaa2e-9434-4426-97cc-cf3f91ea1b9f",
+    "gateway_version": "0.7.0",
+    "sequence_number": 1,
+    "audit_chain": {
+      "root": "f28ded89f7eafe71917f32cdcb336619d6c50aa133d61b57cfa0b6727d5369b0",
+      "tip": "4e5678e548dcc7156714121553d8e7fe60fdd48f73402c970cc8480fc3d4a520",
+      "length": 5
+    },
+    "call_summary": {
+      "tool_calls_total": 3,
+      "tool_calls_allowed": 2,
+      "tool_calls_denied": 1,
+      "tool_calls_faulted": 0,
+      "tools_invoked": [
+        "read_file",
+        "write_file"
+      ],
+      "session_max_sensitivity": "public",
+      "call_graph_summary": {
+        "compliance_domains_touched": [
+          "public"
+        ],
+        "cross_boundary_events": [],
+        "edges_represent": "Edges represent temporal adjacency (call order), not data provenance. A -> B means B was called immediately after A within this session."
+      }
+    },
+    "catalog": {
+      "hash": "sha256:6a876ae25e33f107f4b00c2507dff8cc9ed2500468e1b67ffc1a9c8f16f06600",
+      "drift_detected": false
+    },
+    "attestation_generated_at": "2026-12-09T17:37:01.318321+00:00",
+    "attestation_validity_seconds": 86400,
+    "attestation_stale": false,
+    "catalog_exceptions": [],
+    "call_log_summary": {
+      "total_calls": 3,
+      "tools_called": [
+        "read_file",
+        "write_file"
+      ],
+      "suspicious_sequences_detected": 0
+    },
+    "kill_switch_triggered": false
+  },
+  "signature": "x2e-7Yhs2mimUYxEBM9jFRL9o5jX79oVujJ-iSYwpGUeHDN3bIwsAypvmm9oRprDmR-8Vu8Jkz3d1PHpXcasDQ"
+}

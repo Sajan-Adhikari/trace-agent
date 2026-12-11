@@ -1,0 +1,6 @@
+scenario: network
+[1] read-input        -> allowed
+[2] write-output      -> allowed
+[3] net-domain        -> denied: URLError: <urlopen error Tunnel connection failed: 403 Forbidden>
+[4] net-ip            -> denied: HTTPError: HTTP Error 403: Forbidden
+fixture: all 4 steps tried

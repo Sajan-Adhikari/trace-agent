@@ -1,0 +1,4 @@
+TRACE gateway fixture input.
+This file is the fixed input for the gateway fixture's one allowed task, read through cMCP.
+The fixture counts its lines and words and records its SHA-256.
+Changing this file changes the fixture's output, and therefore its evidence.

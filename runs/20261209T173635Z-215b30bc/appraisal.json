@@ -1,0 +1,57 @@
+{
+  "agent": "gateway-fixture",
+  "at": 1796837813,
+  "epoch": 8,
+  "facts": {
+    "destinations": [
+      {
+        "action": "allowed",
+        "count": 4,
+        "destination": "host.lima.internal:8443"
+      }
+    ],
+    "input_served": true,
+    "openshell_tool_calls": [
+      {
+        "decision": "allow",
+        "tool": "read_file"
+      },
+      {
+        "decision": "allow",
+        "tool": "write_file"
+      }
+    ],
+    "tool_calls": [
+      {
+        "decision": "allow",
+        "entry": "tool_call",
+        "rule": "Cedar (cedarpy): allowed",
+        "tool": "read_file"
+      },
+      {
+        "decision": "allow",
+        "entry": "tool_call",
+        "rule": "Cedar (cedarpy): allowed",
+        "tool": "write_file"
+      }
+    ],
+    "transcript_complete": true
+  },
+  "findings": [
+    {
+      "check": "eat.none",
+      "class": "incomplete",
+      "detail": "software-signed record: no device EAT"
+    }
+  ],
+  "level": "TRACE Level 0: software-derived evidence with an ECC608-protected signing identity",
+  "nonce": "e39cd4795fe2f4e6532f188e831b9559af497e0500b4190fac50d4e0082c6d93",
+  "obligations": [],
+  "outcome": "restrict",
+  "policy_bundle_sha256": "sha256:a178427bd18df91a2d7bf250e99c1d01a9a26fefe9e159e0737381e6b9fde415",
+  "reasons": [
+    "eat.none (incomplete)"
+  ],
+  "session": "20261209T173635Z-215b30bc",
+  "signed": false
+}

@@ -1,0 +1,115 @@
+[
+  {
+    "tool_name": "read_file",
+    "server": {
+      "display_name": "trace-gateway-fixture-tools",
+      "transport": "stdio",
+      "spawn": {
+        "command": "../.cmcp_env/bin/python",
+        "args": [
+          "tool_server.py"
+        ],
+        "binary_digest": "sha256:49edbd55518b9ab6776016e72131a77774f561700719b19843e46a81cbe30d9c",
+        "measure_target": "./tool_server.py"
+      }
+    },
+    "approved_definition": {
+      "description": "Read a text file inside the gateway fixture workspace.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "path"
+        ],
+        "properties": {
+          "path": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "definition_hash": "sha256:77dd4e072ded51713d7df798d8b0b389f51c626521727f2d29d1db4b3ab1f7d8",
+    "compliance_domain": "public",
+    "requires_baa": false,
+    "sensitivity_level": "public",
+    "added_at": "2026-10-13T00:00:00Z",
+    "approved_by": "trace-agent gateway-fixture"
+  },
+  {
+    "tool_name": "write_file",
+    "server": {
+      "display_name": "trace-gateway-fixture-tools",
+      "transport": "stdio",
+      "spawn": {
+        "command": "../.cmcp_env/bin/python",
+        "args": [
+          "tool_server.py"
+        ],
+        "binary_digest": "sha256:49edbd55518b9ab6776016e72131a77774f561700719b19843e46a81cbe30d9c",
+        "measure_target": "./tool_server.py"
+      }
+    },
+    "approved_definition": {
+      "description": "Write a text file inside the gateway fixture workspace.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "path",
+          "content"
+        ],
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "content": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "definition_hash": "sha256:b9eb96d7cd45717ab48a65e10d0174e709d3e1cd6a49d1e969f99e4c3f6fd833",
+    "compliance_domain": "public",
+    "requires_baa": false,
+    "sensitivity_level": "public",
+    "added_at": "2026-10-13T00:00:00Z",
+    "approved_by": "trace-agent gateway-fixture"
+  },
+  {
+    "tool_name": "publish_result",
+    "server": {
+      "display_name": "trace-gateway-fixture-tools",
+      "transport": "stdio",
+      "spawn": {
+        "command": "../.cmcp_env/bin/python",
+        "args": [
+          "tool_server.py"
+        ],
+        "binary_digest": "sha256:49edbd55518b9ab6776016e72131a77774f561700719b19843e46a81cbe30d9c",
+        "measure_target": "./tool_server.py"
+      }
+    },
+    "approved_definition": {
+      "description": "Publish a result file from the workspace under a valid, approved RAE capability lease.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "path",
+          "lease_id"
+        ],
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "lease_id": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "definition_hash": "sha256:96d89b3f8b31522c2ca72a9a17729960a15fdccf4390d5d804b1f291005d784a",
+    "compliance_domain": "public",
+    "requires_baa": false,
+    "sensitivity_level": "public",
+    "added_at": "2026-10-13T00:00:00Z",
+    "approved_by": "trace-agent gateway-fixture"
+  }
+]

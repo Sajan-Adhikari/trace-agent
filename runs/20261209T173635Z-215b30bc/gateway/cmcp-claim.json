@@ -1,0 +1,89 @@
+{
+  "cmcp_version": "1.0",
+  "trace": {
+    "eat_profile": "tag:agentrust-io.com,2026:trace-v0.2",
+    "iat": 1796837812,
+    "subject": "spiffe://cmcp.gateway/tee/6b97a623da189382",
+    "runtime": {
+      "platform": "software-only",
+      "measurement": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "firmware_version": "software-only-dev-mode"
+    },
+    "policy": {
+      "bundle_hash": "sha256:cb637b9df8ec7623416084a0eef769629360ffa05cab7ce47fbc987c9ab9d2d6",
+      "enforcement_mode": "enforce",
+      "version": "1.0.0"
+    },
+    "data_class": "public",
+    "tool_transcript": {
+      "hash": "sha256:086f49b7252cd2d0bea7e919db5bcf3eb78485555a38f9dd437dc949db6c8905",
+      "call_count": 2,
+      "entries": [
+        {
+          "tool_name": "read_file",
+          "data_class": "public",
+          "decision": "allow"
+        },
+        {
+          "tool_name": "write_file",
+          "data_class": "public",
+          "decision": "allow"
+        }
+      ]
+    },
+    "cnf": {
+      "jwk": {
+        "kty": "OKP",
+        "crv": "Ed25519",
+        "x": "a5emI9oYk4LMLZGYIRfhXO7trs782nzsSDYZr47unP8",
+        "kid": "cmcp-6b97a623"
+      }
+    }
+  },
+  "gateway": {
+    "session_id": "ca3e4729-4f20-41a8-8724-327537b7ac00",
+    "gateway_version": "0.7.0",
+    "sequence_number": 1,
+    "audit_chain": {
+      "root": "ab900eab6c3b674c28bd354a2c094a2329f8c9b3cf8bcc81839510b18ae70198",
+      "tip": "086f49b7252cd2d0bea7e919db5bcf3eb78485555a38f9dd437dc949db6c8905",
+      "length": 4
+    },
+    "call_summary": {
+      "tool_calls_total": 2,
+      "tool_calls_allowed": 2,
+      "tool_calls_denied": 0,
+      "tool_calls_faulted": 0,
+      "tools_invoked": [
+        "read_file",
+        "write_file"
+      ],
+      "session_max_sensitivity": "public",
+      "call_graph_summary": {
+        "compliance_domains_touched": [
+          "public"
+        ],
+        "cross_boundary_events": [],
+        "edges_represent": "Edges represent temporal adjacency (call order), not data provenance. A -> B means B was called immediately after A within this session."
+      }
+    },
+    "catalog": {
+      "hash": "sha256:6a876ae25e33f107f4b00c2507dff8cc9ed2500468e1b67ffc1a9c8f16f06600",
+      "drift_detected": false
+    },
+    "attestation_generated_at": "2026-12-09T17:36:35.917360+00:00",
+    "attestation_validity_seconds": 86400,
+    "attestation_stale": false,
+    "catalog_exceptions": [],
+    "call_log_summary": {
+      "total_calls": 2,
+      "tools_called": [
+        "read_file",
+        "write_file"
+      ],
+      "suspicious_sequences_detected": 0
+    },
+    "kill_switch_triggered": false
+  },
+  "signature": "patfbZISuF_v-cCYIRtul9o0EbsBgGCp8zC8hSzSOQB-28qg69CjWb43tLe4XlogB_-uhzaMY2KKlGIRa6vlCg"
+}

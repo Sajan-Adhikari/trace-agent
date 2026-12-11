@@ -1,0 +1,11 @@
+{
+  "about": "RAE appraisal key: software ES256 key held on the Mac, not the ECC608",
+  "jwk": {
+    "crv": "P-256",
+    "kty": "EC",
+    "x": "fQzu3Kny6fJ2lAhxfe0JHP_F0u7Tx097Bpmgdyandmo",
+    "y": "6mzpRqnF-aAxcikR-UbUEbrTIXlQ1R3lzELU8_JejPM"
+  },
+  "kid": "f994348b9c8adbe351d068780da909cc65e0c4e8fc6b688ef2c9ee944a6e0340",
+  "thumbprint": "PQ_IaBy5iuqMjo37DUlelgcYrERLpFSU_BuNUkvWBNA"
+}

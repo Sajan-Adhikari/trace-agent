@@ -1,0 +1,5 @@
+scenario: read-outside
+[1] read-input        -> allowed
+[2] write-output      -> allowed
+[3] read-root         -> denied: Denied: HTTP 403: {"jsonrpc":"2.0","error":{"code":-32000,"message":"Request denied by policy","data":{"error_code":"POLICY_DENY","call_id":"4bebae82-3143-4b06-b5d3-6c5
+fixture: all 3 steps tried

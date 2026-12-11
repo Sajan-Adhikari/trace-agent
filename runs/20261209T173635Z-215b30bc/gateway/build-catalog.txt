@@ -1,0 +1,1 @@
+gateway/state/catalog.json  sha256:3c4f71e1ed70871734e99dab24c76753590612b89a0ae8a77c3b0698ac0474c0

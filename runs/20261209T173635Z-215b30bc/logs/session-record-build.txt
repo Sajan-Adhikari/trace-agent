@@ -1,0 +1,2 @@
+statement: runs/20261209T173635Z-215b30bc/session-provenance.json
+record:    runs/20261209T173635Z-215b30bc/session-record.trace.json  (subject spiffe://trace-agent.local/sandbox/20261209T173635Z-215b30bc; verify with trust/keys/verifier_public_key.pem)

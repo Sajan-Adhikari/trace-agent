@@ -1,0 +1,1 @@
+[1m[32m✓[39m[0m Set global setting ocsf_json_enabled=true (revision 1)

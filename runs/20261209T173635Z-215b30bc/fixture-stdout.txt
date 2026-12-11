@@ -1,0 +1,4 @@
+scenario: normal
+[1] read-input        -> allowed
+[2] write-output      -> allowed
+fixture: all 2 steps tried

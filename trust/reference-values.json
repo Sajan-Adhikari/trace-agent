@@ -1,0 +1,22 @@
+{
+  "about": "Approved reference values. Fixture keys name each value. run_fixture_session.sh refuses a session that differs, including the OPA policy bundle; the RAE compares them with each run's cMCP claim (catalog, Cedar) and statement digests and evaluates the policy bundle only if its digest matches. Change only with: .trace_env/bin/python evidence/reference_values.py approve --fixture <name>",
+  "approved_at": "2026-12-09T17:36:03Z",
+  "image_digest": "sha256:aeef1c63f00e2913ea002ccb3aaf925f338b5c5d70e63576f0d95c16a138044e",
+  "device_firmware": {
+    "swname": "trace_signer",
+    "swversion": "3"
+  },
+  "opa_bundle_sha256": "sha256:a178427bd18df91a2d7bf250e99c1d01a9a26fefe9e159e0737381e6b9fde415",
+  "fixtures": {
+    "gateway": {
+      "fixture.script_sha256": "sha256:8da723456b7e1faff72b4e462d2963fe46aba0b6e5b332b42375405e84b47736",
+      "gateway.catalog_hash": "sha256:6a876ae25e33f107f4b00c2507dff8cc9ed2500468e1b67ffc1a9c8f16f06600",
+      "gateway.enforcement_mode": "enforce",
+      "gateway.policy_bundle_hash": "sha256:cb637b9df8ec7623416084a0eef769629360ffa05cab7ce47fbc987c9ab9d2d6",
+      "policy.source_sha256": "sha256:0edd4928945dbef4d6ca3079e887040860ebff51360ff73125971c29c4272e91"
+    },
+    "gateway-publish": {
+      "policy.source_sha256": "sha256:c2419fc67d17508143bfb81c8450afc9b87c023df69961b57171eead0139e58d"
+    }
+  }
+}

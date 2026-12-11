@@ -1,0 +1,12 @@
+{
+  "rae": {
+    "operator": {
+      "about": "Operator policy: the lease each agent gets for an allow outcome (no other outcome gets a lease). capabilities: the tools the lease grants; approval: those among them the operator must approve (rae lease approve) before use; ttl_seconds: its lifetime, 1-900. An agent with no allow terms is denied. Part of the approved policy bundle: change it, then approve it (reference_values.py approve).",
+      "leases": {
+        "gateway-fixture": {
+          "allow": {"capabilities": ["publish_result"], "approval": ["publish_result"], "ttl_seconds": 600}
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "eat_profile": "tag:agentrust-io.com,2026:trace-v0.2",
+  "iat": 1796837792,
+  "subject": "spiffe://trace-agent.local/sandbox/20261209T173613Z-2b6a8720",
+  "model": {
+    "provider": "none",
+    "model_id": "deterministic-fixture"
+  },
+  "runtime": {
+    "platform": "software-only",
+    "measurement": "sha256:bff09b3b5424139c6d70dedc12e883b9ba2ac4d8166cbf0889f453de4e78436f",
+    "nonce": "iUPqeDtUT2yrH3P6JSaAmgfvcOOWvhl4mNtG8i7McEQ"
+  },
+  "policy": {
+    "bundle_hash": "sha256:aab4374cd9bed28cf74c2d98b0e250d8ac155c060c106114989338e5b2fda5dc",
+    "enforcement_mode": "enforce"
+  },
+  "data_class": "public",
+  "tool_transcript": {
+    "hash": "sha256:26fb0c1fcae9512217ada7d27cc999693e88dcef11758db840f65a26d9b58f19",
+    "call_count": 2
+  },
+  "build_provenance": {
+    "slsa_level": 0,
+    "digest": "sha256:aeef1c63f00e2913ea002ccb3aaf925f338b5c5d70e63576f0d95c16a138044e"
+  },
+  "appraisal": {
+    "status": "none",
+    "verifier": "urn:trace-agent:rae:not-yet-appraised",
+    "timestamp": 1796837792
+  },
+  "cnf": {
+    "jwk": {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "t05QCQx_LWKgamdX0OUwIUENQbt5HLUyStCiDjdiNCM",
+      "y": "u7BjgcpThnhSdO8kVRV6vYtvPqGnfYlwumDFl_h8wLM"
+    }
+  },
+  "origin": {
+    "kind": "third-party-control-plane",
+    "producer": "cMCP 0.7.0 gateway audit chain (tool-call transcript); NVIDIA OpenShell 0.0.116 sandbox supervisor (OCSF)",
+    "ingested_at": 1796837792
+  },
+  "references": [
+    {
+      "rel": "session-provenance",
+      "id": "session-provenance.json",
+      "resolver": "trace-agent operator (local evidence bundle)",
+      "digest": "sha256:db0fb4a79a1ce3faa736e4b7e7324ece01f2d730136ecac744cc073d8cdd5c41"
+    }
+  ],
+  "signature": "stx-Cj0sfXN8th_9ha62DywR6xziN2-ZRRObtpMTqrcgQLE_mIhesjDSZWtTVaLo0qIB-2pm9x4xfCKk15YJYg"
+}

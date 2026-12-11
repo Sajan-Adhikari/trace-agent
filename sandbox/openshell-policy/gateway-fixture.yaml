@@ -1,0 +1,37 @@
+
+version: 1
+
+filesystem_policy:
+  include_workdir: true
+  read_only:
+    - /usr
+    - /lib
+    - /etc
+    - /proc
+    - /dev/urandom
+    # Listed so OpenShell's proxy mode does not add /tmp read-write 
+    - /tmp
+  read_write: []
+
+landlock:
+  compatibility: best_effort
+
+network_policies:
+ 
+  cmcp_gateway:
+    name: cmcp-gateway
+    endpoints:
+      - host: host.lima.internal
+        port: 8443
+        path: /mcp
+        protocol: mcp
+        enforcement: enforce
+        rules:
+          - allow:
+              method: tools/call
+              tool:
+                any: [read_file, write_file]
+    binaries:
+      - path: /usr/bin/python3.12
+
+network_middlewares: {}

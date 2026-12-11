@@ -1,0 +1,29 @@
+{
+  "created": "2026-10-05T21:08:20+00:00",
+  "device": {
+    "i2c": "0x36",
+    "product": "TFLXTLS",
+    "serial": "012311FE6E4680DD01",
+    "slot": 2
+  },
+  "firmware": "firmware/uno-r4/trace_signer (protocol 1), chip sequence Random 0x1B/0x00, Nonce 0x16/0x43, Sign 0x41/0xA0",
+  "message_utf8": "trace-agent ES256 test vector v1",
+  "digest_sha256_hex": "38fb43c2b7ed8882f042ac5db2a17b5cfcccdc7e94f213f335d0c0382d6ccb2c",
+  "public_key_xy_hex": "b74e50090c7f2d62a06a6757d0e53021410d41bb791cb5324ad0a20e37623423bbb06381ca5386785274ef2455157abd8b6f3ea1a77d8970ba60c597f87cc0b3",
+  "jwk": {
+    "kty": "EC",
+    "crv": "P-256",
+    "x": "t05QCQx_LWKgamdX0OUwIUENQbt5HLUyStCiDjdiNCM",
+    "y": "u7BjgcpThnhSdO8kVRV6vYtvPqGnfYlwumDFl_h8wLM"
+  },
+  "thumbprint": "eDhZAsj74Z73fjxkP2s1NlZS43jqNQLwpY9DYL8d84M",
+  "signature_rs_hex": "bbff20dff521f7bb7ee2ab61c1fe138f022ffffa0800979a89f3e488af1a92cfa665d2eebab6020187affa26345e03a874eb63c24f79cef6da3bcae91566df7b",
+  "signature_b64url": "u_8g3_Uh97t-4qthwf4TjwIv__oIAJeaifPkiK8aks-mZdLuurYCAYev-iY0XgOodOtjwk95zvbaO8rpFWbfew",
+  "verified_on_mac": "cryptography ECDSA P-256/SHA-256 over the message, and Prehashed over the digest: both valid",
+  "serial_log": [
+    "> PUBKEY",
+    "< OK B74E50090C7F2D62A06A6757D0E53021410D41BB791CB5324AD0A20E37623423BBB06381CA5386785274EF2455157ABD8B6F3EA1A77D8970BA60C597F87CC0B3",
+    "> SIGN_TRACE 38FB43C2B7ED8882F042AC5DB2A17B5CFCCCDC7E94F213F335D0C0382D6CCB2C",
+    "< OK BBFF20DFF521F7BB7EE2AB61C1FE138F022FFFFA0800979A89F3E488AF1A92CFA665D2EEBAB6020187AFFA26345E03A874EB63C24F79CEF6DA3BCAE91566DF7B"
+  ]
+}

@@ -1,0 +1,1 @@
+reference values: gateway fixture matches trust/reference-values.json

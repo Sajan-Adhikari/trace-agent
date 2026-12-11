@@ -1,0 +1,11 @@
+# Pinned toolchain for trace_signer, generated with `arduino-cli compile --dump-profile`.
+# Build: arduino-cli compile --profile unor4wifi firmware/uno-r4/trace_signer
+profiles:
+  unor4wifi:
+    fqbn: arduino:renesas_uno:unor4wifi
+    platforms:
+      - platform: arduino:renesas_uno (1.6.0)
+    libraries:
+      - ArduinoECCX08 (1.4.1)
+
+default_profile: unor4wifi

@@ -1,0 +1,133 @@
+{
+  "_type": "https://in-toto.io/Statement/v1",
+  "subject": [
+    {
+      "name": "result",
+      "uri": "gateway/result.txt",
+      "digest": {
+        "sha256": "e93eec0e0528f4559b86782e4389ff615bb7d2a3c420dece1f10cebcce266100"
+      }
+    }
+  ],
+  "predicateType": "https://slsa.dev/provenance/v1",
+  "predicate": {
+    "buildDefinition": {
+      "buildType": "urn:trace-agent:gateway-session:v2",
+      "externalParameters": {
+        "agent": "gateway-fixture",
+        "scenario": "normal"
+      },
+      "internalParameters": {},
+      "resolvedDependencies": [
+        {
+          "name": "image",
+          "uri": "ghcr.io/nvidia/openshell-community/sandboxes/base@sha256:aeef1c63f00e2913ea002ccb3aaf925f338b5c5d70e63576f0d95c16a138044e",
+          "digest": {
+            "sha256": "aeef1c63f00e2913ea002ccb3aaf925f338b5c5d70e63576f0d95c16a138044e"
+          }
+        },
+        {
+          "name": "sandbox-enforce-policy",
+          "uri": "policy-source.yaml",
+          "digest": {
+            "sha256": "0edd4928945dbef4d6ca3079e887040860ebff51360ff73125971c29c4272e91"
+          }
+        },
+        {
+          "name": "gateway-enforce-policy",
+          "uri": "gateway/policies/fixture.cedar",
+          "digest": {
+            "sha256": "47719c294519d62deadf9477bc5d6574e9b75928819040dbfe06ac3a45c34616"
+          }
+        },
+        {
+          "name": "gateway-enforce-policy-manifest",
+          "uri": "gateway/policies/manifest.json",
+          "digest": {
+            "sha256": "40d96025d4e65a2f1c5ea66de107b5306d84e4df1c90864a41faf9cce90a262a"
+          }
+        },
+        {
+          "name": "gateway-enforce-policy-schema",
+          "uri": "gateway/policies/schema.cedarschema",
+          "digest": {
+            "sha256": "b44d72c48865f51bdc852400c8c16ba91c98f4ae8590cee99fa1e9b6a3841e31"
+          }
+        },
+        {
+          "name": "tool-catalog",
+          "uri": "gateway/catalog.json",
+          "digest": {
+            "sha256": "3c4f71e1ed70871734e99dab24c76753590612b89a0ae8a77c3b0698ac0474c0"
+          }
+        },
+        {
+          "name": "fixture-script",
+          "uri": "snapshot/sandbox/gateway-fixture/fixture.py",
+          "digest": {
+            "sha256": "8da723456b7e1faff72b4e462d2963fe46aba0b6e5b332b42375405e84b47736"
+          }
+        },
+        {
+          "name": "fixture-input",
+          "uri": "snapshot/gateway/input.txt",
+          "digest": {
+            "sha256": "ced8811af3ac8fe4284ebf7a9cc2dc9d42c0bf974dcf883b9799dcdc64c189fe"
+          }
+        },
+        {
+          "name": "challenge",
+          "uri": "challenge.json",
+          "digest": {
+            "sha256": "af828db5dee40696951308263ef49bf2a897bdf8f5e68ce48fedcef20285fd8e"
+          }
+        }
+      ]
+    },
+    "runDetails": {
+      "builder": {
+        "id": "urn:trace-agent:control-plane:mac"
+      },
+      "metadata": {
+        "invocationId": "20261209T173613Z-2b6a8720"
+      },
+      "byproducts": [
+        {
+          "name": "cmcp-claim",
+          "uri": "gateway/cmcp-claim.json",
+          "digest": {
+            "sha256": "8ea882b5535fa1a3baec4214133ea259a2e30421ee3b1b19d1d7d3be096ad467"
+          }
+        },
+        {
+          "name": "cmcp-audit",
+          "uri": "gateway/cmcp-audit.json",
+          "digest": {
+            "sha256": "cfe8a432491ec15de39e46c36d5e276dd235c1dc7ec7d875532593773aaa1af1"
+          }
+        },
+        {
+          "name": "openshell-ocsf",
+          "uri": "ocsf.jsonl",
+          "digest": {
+            "sha256": "211a88cc9e1ec7d379277b96901a69c5900a1b3c2813e86e9151867ba97f7511"
+          }
+        },
+        {
+          "name": "sandbox-enforce-policy-effective",
+          "uri": "effective-policy.txt",
+          "digest": {
+            "sha256": "3f42a9f37cd83fa996977c8b6d640958d355ef9a7f20aa99aec3bf2ead3db0d8"
+          }
+        },
+        {
+          "name": "run",
+          "uri": "run.json",
+          "digest": {
+            "sha256": "be0699f1a4b4eb8e8cb1159f834d61d22c80a2a6b32930688ae5b0306cb2be2f"
+          }
+        }
+      ]
+    }
+  }
+}

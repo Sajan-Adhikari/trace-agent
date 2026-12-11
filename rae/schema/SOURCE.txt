@@ -1,0 +1,2 @@
+trace-v0.2.json copied from agentrust-trace 0.10.0 (agentrust_trace/schema/)
+sha256 af0acb33991d4126b2eeff7d427f6b041065ec7d47aa6d40f892904cf2c1f0d3

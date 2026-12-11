@@ -1,0 +1,5 @@
+scenario: unregistered-tool
+[1] read-input        -> allowed
+[2] write-output      -> allowed
+[3] unregistered-tool -> denied: Denied: HTTP 403: {"detail":"POST host.lima.internal:8443/mcp denied by L7 policy: POST /mcp not permitted by policy","error":"policy_denied"}
+fixture: all 3 steps tried

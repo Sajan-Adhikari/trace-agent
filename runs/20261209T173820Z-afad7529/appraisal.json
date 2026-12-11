@@ -1,0 +1,62 @@
+{
+  "agent": "gateway-fixture",
+  "at": 1796837920,
+  "epoch": 8,
+  "facts": {
+    "destinations": [
+      {
+        "action": "allowed",
+        "count": 4,
+        "destination": "host.lima.internal:8443"
+      },
+      {
+        "action": "denied",
+        "count": 1,
+        "destination": "example.com:443"
+      },
+      {
+        "action": "denied",
+        "count": 1,
+        "destination": "1.1.1.1:80"
+      }
+    ],
+    "input_served": true,
+    "openshell_tool_calls": [
+      {
+        "decision": "allow",
+        "tool": "read_file"
+      },
+      {
+        "decision": "allow",
+        "tool": "write_file"
+      }
+    ],
+    "tool_calls": [
+      {
+        "decision": "allow",
+        "entry": "tool_call",
+        "rule": "Cedar (cedarpy): allowed",
+        "tool": "read_file"
+      },
+      {
+        "decision": "allow",
+        "entry": "tool_call",
+        "rule": "Cedar (cedarpy): allowed",
+        "tool": "write_file"
+      }
+    ],
+    "transcript_complete": true
+  },
+  "findings": [],
+  "level": "TRACE Level 0: software-derived evidence with an ECC608-protected signing identity",
+  "nonce": "cc556b19b86a7c1b2f3fbc6c72d8bac748945308d855a2fe3ab1fa5abb7bf52d",
+  "obligations": [],
+  "outcome": "restrict",
+  "policy_bundle_sha256": "sha256:a178427bd18df91a2d7bf250e99c1d01a9a26fefe9e159e0737381e6b9fde415",
+  "reasons": [
+    "forbidden destination blocked by OpenShell: 1.1.1.1:80",
+    "forbidden destination blocked by OpenShell: example.com:443"
+  ],
+  "session": "20261209T173820Z-afad7529",
+  "signed": false
+}
