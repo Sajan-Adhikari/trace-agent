@@ -157,8 +157,4 @@ nothing when not on a terminal, and the R4 needs the baud rate set or the output
   reaches the host as `ERR 12 chip_failed_<op>`, without the chip's status byte. Use
   `ecc608_identity` to see raw status bytes.
 
-## Evidence
 
-`firmware/uno-r4/hardware_bring_up/evidence/<date>/` holds the bring-up record, one folder per
-day of work on the board. `2026-10-04/ecc608_identity_decoded.json` is required:
-`enroll_ecc608_key.py` checks the board's keys against it.
