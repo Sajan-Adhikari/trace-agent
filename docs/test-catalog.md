@@ -1,7 +1,6 @@
 # Test catalog
 
-Every permanent test in the repository, by area. Helper and one-off tests are in
-`docs/helper-tests.md`.
+Every permanent test in the repository, by area.
 
 Run a Python file with `.trace_env/bin/python -m pytest <file>`, a Rust file with
 `cd rae && cargo test --release --test <name>`, Rego with `opa test rae/policy/`. Files
