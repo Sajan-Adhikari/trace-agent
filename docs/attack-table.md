@@ -101,11 +101,4 @@ they recorded nothing.
 | AT-10 | copy of AT-1 against a copy of the reference values with three hashes changed | `refvalue.policy.source_sha256`, `refvalue.gateway.policy_bundle_hash`, `refvalue.gateway.catalog_hash` (unapproved), `quarantine`; none against the real values. A second copy with the image and agent script hashes changed gave `refvalue.image_digest` and `refvalue.fixture.script_sha256` | Pass |
 | AT-11 | the board, `test_broker_errors.py --board` | 21 of 21 malformed requests refused with their code; the board kept answering | Pass |
 
-Notes:
 
-- AT-1 to AT-10 ran at epoch 6. AT-6 recovered the agent twice, so the epoch is now 8.
-- AT-4: the appraisal also lists `host.lima.internal:8443` as a blocked destination, because OpenShell
-  logs the refused `/mcp` call as a refused request too. The outcome is the same.
-- AT-9: the library re-signs with Ed25519 only; a P-256 key that is not enrolled is refused by the same
-  check (Rust `es256_by_an_unenrolled_key`).
-- AT-6: the by-hand attempt while quarantined leaves no file; the demo's refusal is in its step log.
