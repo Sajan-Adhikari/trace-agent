@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>From signed evidence to a published result</title>
+<style>
+  :root {
+    --bg: #080d1a; --ink: #e7ecf6; --muted: #8a94ad; --line: #26304a;
+    --amber: #f5a524; --cyan: #22d3ee; --violet: #a78bfa; --green: #34d399;
+    --pink: #f472b6; --blue: #60a5fa; --red: #f87171; --orange: #fb923c;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink);
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .stage { height: 100vh; display: flex; flex-direction: column; padding: 18px 28px 16px; gap: 10px;
+    background: radial-gradient(1200px 600px at 20% 0%, #13204066, transparent),
+                radial-gradient(900px 500px at 100% 100%, #2a133566, transparent); }
+  header { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; }
+  h1 { margin: 0; font-size: 22px; font-weight: 650; letter-spacing: -0.01em; }
+  header p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+  .controls { display: flex; gap: 8px; align-items: center; flex-shrink: 0; white-space: nowrap; }
+  button, select { background: #121a2e; color: var(--ink); border: 1px solid var(--line); border-radius: 8px;
+    padding: 6px 12px; font: 500 13px inherit; font-family: inherit; cursor: pointer; }
+  button:hover, select:hover { border-color: #3b4870; }
+  button.on { border-color: var(--green); color: var(--green); }
+  main { flex: 1; min-height: 0; display: flex; }
+  svg { width: 100%; height: 100%; }
+  footer { display: grid; grid-template-columns: 64px minmax(280px, 1fr) minmax(480px, 1.45fr); gap: 6px 18px; align-items: start; }
+  .bar { grid-column: 2 / 4; display: flex; flex-direction: column; gap: 8px; }
+  .num { grid-row: span 2; font: 700 34px ui-monospace, "SF Mono", Menlo, monospace; color: var(--muted); line-height: 1; }
+  .num small { font-size: 14px; }
+  .cap h2 { margin: 0; font-size: 19px; font-weight: 650; }
+  .cap p { margin: 3px 0 0; font-size: 14.5px; color: #c3cbdd; line-height: 1.45; }
+  .cap .note { color: var(--muted); font-size: 12.5px; }
+  .wire { background: #05080f; border: 1px solid #26304a; border-radius: 10px; padding: 8px 12px; min-height: 112px; }
+  .wire .proto { font-size: 11.5px; font-weight: 650; letter-spacing: .02em; margin-bottom: 4px; }
+  .wire .proto span { color: var(--muted); font-weight: 400; }
+  .wire pre { margin: 0; font: 11.5px/1.5 ui-monospace, "SF Mono", Menlo, monospace; color: #c3cbdd; white-space: pre-wrap; }
+  .wire pre b { color: #86efac; font-weight: 500; }
+  .wire pre i { color: #f9a8d4; font-style: normal; }
+  .wire pre u { color: #fca5a5; text-decoration: none; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chips button { padding: 4px 10px; font-size: 12px; color: var(--muted); }
+  .chips button.active { color: var(--ink); border-color: var(--cyan); background: #0f2333; }
+  input[type=range] { width: 100%; accent-color: var(--cyan); }
+  .hint { color: var(--muted); font-size: 11.5px; }
+
+  .zbox { fill: color-mix(in srgb, var(--c) 5%, transparent); stroke: var(--c); stroke-opacity: .5; stroke-width: 1.5; }
+  .zhl { fill: none; stroke: var(--c); stroke-width: 3; filter: url(#glow); }
+  .ztitle { fill: var(--ink); font-size: 19px; font-weight: 650; }
+  .zsub { fill: var(--muted); font-size: 13px; }
+  .lbl { fill: var(--ink); font-size: 14px; }
+  .sm { fill: var(--muted); font-size: 12.5px; }
+  .mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+  .b { font-weight: 650; }
+  .card { fill: #0d1427; stroke: var(--c); stroke-opacity: .7; stroke-width: 1.2; }
+  .row { fill: #0d1427; stroke: #26304a; }
+  .bus { fill: none; stroke: #2b3756; stroke-width: 2; }
+  .draw { stroke-dasharray: 1 1; stroke-dashoffset: 1; }
+  .ok { fill: #34d399; font-size: 15px; font-weight: 700; text-anchor: end; }
+  .bad { fill: #f87171; font-size: 15px; font-weight: 700; text-anchor: end; }
+  .no { fill: #8a94ad; font-size: 12.5px; text-anchor: end; }
+  .fx { transform-box: fill-box; transform-origin: center; }
+  .proto-pill rect { fill: #0b1222; stroke-width: 1; }
+  .proto-pill text { font: 11px ui-monospace, "SF Mono", Menlo, monospace; text-anchor: middle; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <header>
+    <div>
+      <h1>From signed evidence to a published result</h1>
+      <p>Hardware Signed TRACE AI Agent · part 2: appraisal, lease, publishing, quarantine and recovery</p>
+    </div>
+    <div class="controls">
+      <button id="b-prev" title="Previous step (←)">◀</button>
+      <button id="b-play" title="Play or pause (Space)">Pause</button>
+      <button id="b-next" title="Next step (→)">▶</button>
+      <button id="b-step" title="Pause after each step (S)">Pause after each step</button>
+      <select id="b-speed" title="Speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
+      <button id="b-full" title="Full screen (F)">⛶ Full screen</button>
+    </div>
+  </header>
+
+  <main>
+<svg viewBox="0 0 1600 840" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Appraisal, lease and publishing animation">
+  <defs>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#fff" stroke-opacity=".035"/>
+    </pattern>
+  </defs>
+  <rect width="1600" height="840" fill="url(#grid)"/>
+  <g id="zone-key" font-size="13" fill="#c3cbdd">
+    <rect x="1100" y="12" width="22" height="14" rx="4" fill="none" stroke="#f5a524" stroke-dasharray="4 3"/>
+    <text x="1130" y="24">inside a sandbox · untrusted</text>
+    <rect x="1340" y="12" width="22" height="14" rx="4" fill="none" stroke="#8a94ad"/>
+    <text x="1370" y="24">on the host · outside the sandbox</text>
+  </g>
+
+  <!-- ===== Run folder ===== -->
+  <g id="z-run" style="--c: var(--green)">
+    <rect id="hl-run" class="zhl" x="40" y="40" width="270" height="360" rx="18"/>
+    <rect class="zbox" x="40" y="40" width="270" height="360" rx="18"/>
+    <text class="ztitle" x="60" y="76">Run folder</text>
+    <text class="sm mono" x="60" y="96">runs/&lt;session&gt;/</text>
+  </g>
+  <g id="files"></g>
+  <g id="f-tamper" class="fx">
+    <rect x="54" y="277" width="242" height="22" rx="6" fill="#2a1216" stroke="#f87171"/>
+    <circle cx="64" cy="288" r="3.5" fill="#f87171"/>
+    <text class="mono" x="74" y="292" font-size="12.5" fill="#fca5a5">gateway/result.txt  edited</text>
+  </g>
+  <g id="f-appr" class="fx">
+    <rect x="54" y="369" width="242" height="22" rx="6" fill="#0c1a33" stroke="#60a5fa"/>
+    <circle cx="64" cy="380" r="3.5" fill="#60a5fa"/>
+    <text class="mono" x="74" y="384" font-size="12.5" fill="#bfdbfe">appraisal.json</text>
+    <text class="sm" x="288" y="384" text-anchor="end" font-size="11.5">unsigned</text>
+  </g>
+
+  <!-- ===== Verifier ===== -->
+  <g id="z-ver" style="--c: var(--blue)">
+    <rect id="hl-ver" class="zhl" x="340" y="40" width="560" height="360" rx="18"/>
+    <rect class="zbox" x="340" y="40" width="560" height="360" rx="18"/>
+    <text class="ztitle" x="364" y="76">RAE · verifier</text>
+    <text class="zsub" x="364" y="96">rae appraise · Rust · fixed order</text>
+  </g>
+  <g id="sessB" class="fx">
+    <rect x="636" y="58" width="248" height="24" rx="12" fill="#2a1216" stroke="#f87171"/>
+    <text x="760" y="74" text-anchor="middle" font-size="13" fill="#fca5a5">session B · result.txt edited after signing</text>
+  </g>
+  <g id="rows"></g>
+
+  <!-- ===== OPA ===== -->
+  <g id="z-opa" style="--c: var(--violet)">
+    <rect id="hl-opa" class="zhl" x="940" y="40" width="300" height="360" rx="18"/>
+    <rect class="zbox" x="940" y="40" width="300" height="360" rx="18"/>
+    <text class="ztitle" x="964" y="76">OPA policy</text>
+    <text class="zsub" x="964" y="96">appraisal.rego · first match wins</text>
+  </g>
+  <g id="opa-in" class="fx" style="--c: var(--violet)">
+    <rect class="card" x="956" y="108" width="268" height="76" rx="10"/>
+    <text class="lbl b" x="964" y="126" font-size="13">input</text>
+  </g>
+  <text id="in1" class="mono" x="964" y="145" font-size="11" fill="#ddd6fe">findings [ ]</text>
+  <text id="in1b" class="mono" x="964" y="145" font-size="11" fill="#fca5a5">findings [session.file.result · tamper]</text>
+  <text id="in2" class="mono" x="964" y="161" font-size="11" fill="#ddd6fe">facts    read_file, write_file allowed</text>
+  <text id="in3" class="mono" x="964" y="177" font-size="11" fill="#ddd6fe">         input served · transcript complete</text>
+  <g id="pills"></g>
+
+  <!-- ===== Ledger ===== -->
+  <g id="z-led" style="--c: var(--cyan)">
+    <rect id="hl-led" class="zhl" x="1280" y="40" width="280" height="360" rx="18"/>
+    <rect class="zbox" x="1280" y="40" width="280" height="360" rx="18"/>
+    <text class="ztitle" x="1300" y="76">RAE ledger</text>
+    <text class="sm mono" x="1300" y="96" font-size="11.5">rae/state/nonce-ledger.jsonl</text>
+  </g>
+  <g id="events"></g>
+  <g style="--c: var(--cyan)">
+    <rect id="ep-hl" class="zhl" x="1296" y="334" width="248" height="50" rx="10"/>
+    <rect class="card" x="1296" y="334" width="248" height="50" rx="10"/>
+    <text class="sm mono" x="1312" y="356">epoch.json</text>
+    <text class="sm" x="1312" y="372" font-size="11.5">raised only by recovery</text>
+  </g>
+  <text id="ep8" class="mono b" x="1528" y="368" text-anchor="end" font-size="26" fill="#a5f3fc">8</text>
+  <text id="ep9" class="mono b" x="1528" y="368" text-anchor="end" font-size="26" fill="#34d399">9</text>
+
+  <!-- ===== Operator and lease ===== -->
+  <g id="z-op" style="--c: var(--amber)">
+    <rect id="hl-op" class="zhl" x="40" y="450" width="270" height="380" rx="18"/>
+    <rect class="zbox" x="40" y="450" width="270" height="380" rx="18"/>
+    <text class="ztitle" x="60" y="486">Operator</text>
+    <text class="zsub" x="60" y="506">a person approves the lease</text>
+  </g>
+  <g id="person" class="fx">
+    <circle id="person-hl" cx="84" cy="546" r="24" fill="#f5a524" filter="url(#glow)" opacity="0"/>
+    <circle cx="84" cy="538" r="10" fill="none" stroke="#f5a524" stroke-width="2"/>
+    <path d="M66 566c2-10 9-15 18-15s16 5 18 15" fill="none" stroke="#f5a524" stroke-width="2"/>
+    <text class="sm" x="116" y="542">reviews what it releases,</text>
+    <text class="sm" x="116" y="558">then <tspan class="mono" fill="#fcd34d">rae lease approve</tspan></text>
+  </g>
+  <g id="lease" class="fx" style="--c: var(--amber)">
+    <rect class="card" x="56" y="590" width="238" height="226" rx="12"/>
+    <text class="lbl b" x="72" y="614">lease</text>
+    <text class="mono" x="116" y="614" font-size="12.5" fill="#fcd34d">6c3fb723…</text>
+    <circle cx="268" cy="609" r="11" fill="none" stroke="#3b3320" stroke-width="3"/>
+  </g>
+  <circle id="ring" class="draw" pathLength="1" cx="268" cy="609" r="11" fill="none" stroke="#f5a524" stroke-width="3" transform="rotate(-90 268 609)"/>
+  <g id="lf"></g>
+  <text id="lf2b" class="mono" x="150" y="684" font-size="12.5" fill="#34d399">approved ✓</text>
+  <g id="lwait" class="fx"><rect x="72" y="782" width="206" height="24" rx="12" fill="#2b1f08" stroke="#f5a524"/><text x="175" y="798" text-anchor="middle" font-size="13" fill="#fcd34d">waiting for a person</text></g>
+  <g id="lok" class="fx"><rect x="72" y="782" width="206" height="24" rx="12" fill="#0f241d" stroke="#34d399"/><text x="175" y="798" text-anchor="middle" font-size="13" fill="#86efac">approved · ready to publish</text></g>
+
+  <!-- ===== Publish ===== -->
+  <g id="z-pub" style="--c: var(--cyan)">
+    <rect id="hl-pub" class="zhl" x="340" y="450" width="900" height="380" rx="18"/>
+    <rect class="zbox" x="340" y="450" width="900" height="380" rx="18"/>
+    <text class="ztitle" x="364" y="486">Publish</text>
+    <text class="zsub" x="1220" y="486" text-anchor="end">publish_result.sh · a fresh sandbox, one call</text>
+  </g>
+  <path id="P1" class="bus" d="M532 572H600"/>
+  <path id="P2" class="bus" d="M760 572H840"/>
+  <path id="P3" class="bus" d="M1000 610H1070"/>
+  <path id="R1" class="bus" stroke-dasharray="4 5" d="M840 628H520"/>
+  <path id="LP" class="bus" stroke-dasharray="4 5" d="M920 528V425H1420V400"/>
+  <g id="lp-lbl" class="proto-pill"><rect x="994" y="416" width="338" height="18" rx="9" stroke="#22d3ee"/><text x="1163" y="429" fill="#a5f3fc">rae lease check &lt;id&gt; --capability publish_result</text></g>
+
+  <g id="n1" class="fx">
+    <rect x="360" y="528" width="172" height="120" rx="12" fill="#14110a" stroke="#f5a524" stroke-dasharray="6 5"/>
+    <text class="lbl b" x="376" y="552">OpenShell</text>
+    <text class="lbl" x="376" y="570" font-size="13">publish sandbox</text>
+    <text class="sm" x="376" y="598">agent, publish mode</text>
+    <text class="sm" x="376" y="614">allows publish_result only</text>
+  </g>
+  <g id="n2" class="fx" style="--c: var(--cyan)">
+    <rect class="card" x="600" y="528" width="160" height="120" rx="12"/>
+    <text class="lbl b" x="616" y="552">cMCP gateway</text>
+    <text class="sm" x="616" y="572">Cedar rule</text>
+    <text class="sm mono" x="616" y="588" style="fill:#a5f3fc">publish-result</text>
+  </g>
+  <text id="n2ok" class="mono" x="616" y="626" font-size="13" fill="#34d399">permit ✓</text>
+  <g id="n3" class="fx" style="--c: var(--violet)">
+    <rect class="card" x="840" y="528" width="160" height="120" rx="12"/>
+    <text class="lbl b" x="856" y="552">MCP server</text>
+    <text class="mono" x="856" y="570" font-size="13" fill="#ddd6fe">publish_result</text>
+  </g>
+  <text id="n3a" x="856" y="596" font-size="13" fill="#86efac">lease valid ✓</text>
+  <text id="n3b" x="856" y="614" font-size="13" fill="#86efac">bytes match ✓</text>
+  <text id="n3c" x="856" y="632" font-size="13" fill="#86efac">published ✓</text>
+  <text id="n3x" x="856" y="632" font-size="13" fill="#fca5a5">already published ✕</text>
+  <g id="n4" class="fx">
+    <rect x="1070" y="528" width="155" height="120" rx="12" fill="#0c1a16" stroke="#34d399" stroke-dasharray="6 5"/>
+    <text class="lbl mono" x="1086" y="552" font-size="13">published/</text>
+    <text class="sm mono" x="1086" y="570">&lt;session&gt;/</text>
+  </g>
+  <g id="o1" class="fx"><circle cx="1092" cy="597" r="3.5" fill="#34d399"/><text class="mono" x="1102" y="601" font-size="12.5" fill="#d1fae5">result.txt</text></g>
+  <g id="o2" class="fx"><circle cx="1092" cy="619" r="3.5" fill="#34d399"/><text class="mono" x="1102" y="623" font-size="12.5" fill="#d1fae5">publication.json</text></g>
+  <g id="checks"></g>
+
+  <!-- ===== Recovery ===== -->
+  <g id="z-rec" style="--c: var(--red)">
+    <rect id="hl-rec" class="zhl" x="1280" y="450" width="280" height="380" rx="18"/>
+    <rect class="zbox" x="1280" y="450" width="280" height="380" rx="18"/>
+    <text class="ztitle" x="1300" y="486">Recovery</text>
+    <text class="sm mono" x="1300" y="506" font-size="11.5">scripts/recover_agent.sh</text>
+  </g>
+  <g stroke="#3b4870" stroke-width="1.5">
+    <path d="M1356 553V587M1356 613V647M1356 673V707"/>
+  </g>
+  <g id="states"></g>
+  <text id="note1" class="sm" x="1300" y="764" font-size="12">Evidence from epoch 8 earns nothing:</text>
+  <text id="note2" class="sm" x="1300" y="780" font-size="12">ledger.epoch and eat.epoch are replay.</text>
+  <text id="note3" class="sm" x="1300" y="796" font-size="12">The board refuses a lower epoch</text>
+  <text id="note4" class="sm" x="1300" y="812" font-size="12">(ERR 9 epoch_stale).</text>
+
+  <g id="dots"></g>
+</svg>
+  </main>
+
+  <footer>
+    <div class="num" id="num">1<small>/10</small></div>
+    <div class="cap"><h2 id="cap-t"></h2><p id="cap-b"></p></div>
+    <div class="wire"><div class="proto" id="w-proto"></div><pre id="w-body"></pre></div>
+    <div class="bar">
+      <div class="chips" id="chips"></div>
+      <input id="scrub" type="range" min="0" max="78" step="0.01" value="0">
+      <div class="hint">Space play/pause · ← → step · S pause after each step · click a box to zoom in, again or Esc to zoom out · F full screen · Values shown are illustrative.</div>
+    </div>
+  </footer>
+</div>
+
+<script>
+// ---- build the repeated parts of the scene ----
+const NS = 'http://www.w3.org/2000/svg';
+function svg(parent, html) { document.getElementById(parent).insertAdjacentHTML('beforeend', html); }
+
+const FILES = [
+  ['session-record.trace.json', '#f472b6'], ['session-record.eat.cbor', '#f472b6'], ['session-provenance.json', '#34d399'],
+  ['challenge.json', '#60a5fa'], ['gateway/cmcp-audit.json', '#22d3ee'], ['gateway/cmcp-claim.json', '#22d3ee'],
+  ['gateway/result.txt', '#34d399'], ['ocsf.jsonl', '#f5a524'], ['effective-policy.txt', '#f5a524'],
+];
+FILES.forEach(([name, c], i) => {
+  const y = 120 + i * 28;
+  svg('files', `<g id="f${i}"><rect id="fh${i}" x="54" y="${y - 11}" width="242" height="22" rx="6" fill="${c}" filter="url(#glow)" opacity="0"/>
+    <rect class="row" x="54" y="${y - 11}" width="242" height="22" rx="6"/>
+    <circle cx="64" cy="${y}" r="3.5" fill="${c}"/><text class="mono" x="74" y="${y + 4}" font-size="12.5" fill="#d7deec">${name}</text></g>`);
+});
+
+const ROWS = [
+  ['Record signature', 'ES256 under the enrolled slot 2 key'],
+  ['Statement', 'its SHA-256 = the record\'s reference'],
+  ['Evidence files', 'every file matches its SHA-256'],
+  ['cMCP audit chain', 'replays; agrees with the claim'],
+  ['cMCP claim', 'made inside the challenge window'],
+  ['Device EAT', 'slot 0 signature, binds D, enrolled serial'],
+  ['Ledger', 'issued here, same nonce, first outcome, epoch, 900 s'],
+  ['Reference values', 'image, firmware, Cedar, catalog, policy bundle'],
+];
+ROWS.forEach(([label, detail], i) => {
+  const y = 128 + i * 34;
+  svg('rows', `<rect id="rh${i}" x="356" y="${y - 14}" width="528" height="28" rx="8" fill="#60a5fa" filter="url(#glow)" opacity="0"/>
+    <rect class="row" x="356" y="${y - 14}" width="528" height="28" rx="8"/>
+    <circle cx="374" cy="${y}" r="9" fill="#0c1a33" stroke="#60a5fa"/><text x="374" y="${y + 4}" text-anchor="middle" font-size="12" fill="#bfdbfe">${i + 1}</text>
+    <text class="lbl b" x="392" y="${y + 4}" font-size="13.5">${label}</text>
+    <text id="rd${i}" class="sm" x="530" y="${y + 4}" font-size="13" style="fill:#aeb8cc">${detail}</text>
+    <text id="ok${i}" class="ok" x="874" y="${y + 5}">✓</text>`);
+});
+svg('rows', `<text id="rd2b" x="530" y="200" font-size="13" fill="#fca5a5">result.txt does not match its digest</text>
+  <text id="bad2" class="bad" x="874" y="201">✕</text>`);
+
+const PILLS = [
+  ['q', 'quarantine', 'tamper, replay, unapproved, forbidden', '#f87171'],
+  ['d', 'deny', 'missing, late, or task not done', '#fb923c'],
+  ['r', 'restrict', 'blocked attempt, or software-signed', '#f5a524'],
+  ['a', 'allow', 'valid, complete, within the task', '#34d399'],
+];
+PILLS.forEach(([k, name, rule, c], i) => {
+  const y = 196 + i * 48;
+  svg('pills', `<rect id="${k}lit" x="956" y="${y}" width="268" height="40" rx="10" fill="${c}" filter="url(#glow)" opacity="0"/>
+    <rect x="956" y="${y}" width="268" height="40" rx="10" fill="#0d1427" stroke="${c}" stroke-opacity=".7"/>
+    <text x="972" y="${y + 17}" font-size="14" font-weight="650" fill="${c}">${name}</text>
+    <text class="sm" x="972" y="${y + 32}" font-size="12">${rule}</text>
+    <text id="${k}no" class="no" x="1212" y="${y + 17}">no match</text>
+    <text id="${k}yes" class="ok" x="1212" y="${y + 26}" style="fill:${c}">✓</text>`);
+});
+
+const EVENTS = [
+  ['issued · nonce 7b91… · epoch 8', '#60a5fa'], ['outcome allow · lease 6c3f…', '#34d399'],
+  ['lease_approved · publish_result', '#f5a524'], ['outcome quarantine · session B', '#f87171'],
+  ['recovery_started', '#f5a524'], ['sandbox_rebuilt', '#f5a524'], ['recovery_completed · 8 → 9', '#34d399'],
+];
+EVENTS.forEach(([text, c], i) => {
+  const y = 124 + i * 30;
+  svg('events', `<g id="e${i}" class="fx"><rect id="eh${i}" x="1294" y="${y - 12}" width="252" height="24" rx="6" fill="${c}" filter="url(#glow)" opacity="0"/>
+    <rect class="row" x="1294" y="${y - 12}" width="252" height="24" rx="6"/>
+    <circle cx="1306" cy="${y}" r="3.5" fill="${c}"/><text class="mono" x="1316" y="${y + 4}" font-size="12" fill="#d7deec">${text}</text></g>`);
+});
+
+const LEASE = [['outcome', 'allow'], ['grants', 'publish_result'], ['approval', 'needed'], ['expires', 'in 600 s'],
+  ['epoch', '8'], ['result', 'sha256:e93eec0e…']];
+LEASE.forEach(([k, v], i) => {
+  const y = 640 + i * 22;
+  svg('lf', `<text id="lk${i}" class="sm" x="72" y="${y}">${k}</text><text id="lv${i}" class="mono" x="150" y="${y}" font-size="12.5" fill="#fde68a">${v}</text>`);
+});
+
+const CHECKS = [
+  ['Cedar', 'workflow gateway-publish, path == "result.txt"'],
+  ['Lease', 'not expired, approved, this epoch, agent not contained'],
+  ['Bytes', 'SHA-256 of result.txt = the lease\'s result_sha256'],
+  ['Once', 'published/<session> can be created only once'],
+];
+CHECKS.forEach(([label, detail], i) => {
+  const y = 690 + i * 34;
+  svg('checks', `<rect id="kh${i}" x="356" y="${y - 13}" width="868" height="26" rx="8" fill="#22d3ee" filter="url(#glow)" opacity="0"/>
+    <rect class="row" x="356" y="${y - 13}" width="868" height="26" rx="8"/>
+    <text class="lbl b" x="376" y="${y + 4}" font-size="13">${label}</text>
+    <text class="sm" x="440" y="${y + 4}" font-size="13" style="fill:#aeb8cc">${detail.replace('<', '&lt;').replace('>', '&gt;')}</text>
+    <text id="k${i}" class="ok" x="1210" y="${y + 5}">✓</text>`);
+});
+svg('checks', `<text id="k3x" class="bad" x="1210" y="797">✕</text>`);
+
+const STATES = [['authorized', '#34d399', 'after allow', ''], ['quarantined', '#f87171', 'no challenge,', 'no lease'],
+  ['recovery', '#f5a524', 'evidence hashed,', 'sandboxes deleted'], ['restricted', '#60a5fa', 'epoch 9: may open', 'a fresh session']];
+STATES.forEach(([name, c, l1, l2], i) => {
+  const y = 540 + i * 60;
+  svg('states', `<rect id="sl${i}" x="1296" y="${y - 13}" width="120" height="26" rx="13" fill="${c}" filter="url(#glow)" opacity="0"/>
+    <g id="s${i}"><rect x="1296" y="${y - 13}" width="120" height="26" rx="13" fill="#0d1427" stroke="${c}"/>
+    <text x="1356" y="${y + 4}" text-anchor="middle" font-size="13" font-weight="650" fill="${c}">${name}</text>
+    <text class="sm" x="1426" y="${y - 1}" font-size="12">${l1}</text><text class="sm" x="1426" y="${y + 13}" font-size="12">${l2}</text></g>`);
+});
+
+[['d1', '#22d3ee'], ['d2', '#60a5fa'], ['d3', '#34d399'], ['d4', '#a78bfa'], ['d5', '#22d3ee'], ['d6', '#a78bfa']].forEach(([id, c]) =>
+  svg('dots', `<g id="${id}" class="fx"><circle r="7" fill="${c}" filter="url(#glow)"/><circle r="3" fill="#fff"/></g>`));
+
+// ---- steps, captions and what travels ----
+const scenes = [
+  { s: 0, e: 6, chip: 'Appraise', t: 'The RAE takes the run',
+    b: 'The runner calls rae appraise on the run folder. The RAE reads those files, its own ledger, the enrolled public keys and the reference values. The builder checked nothing: every check happens here.' },
+  { s: 6, e: 15, chip: 'Verify', t: 'Checking the evidence',
+    b: 'The record\'s ES256 signature under the enrolled slot 2 key, the statement it names, every file\'s SHA-256, the cMCP audit chain, the claim\'s time inside the challenge window, and the device EAT signed by slot 0 over the same digest.' },
+  { s: 15, e: 21, chip: 'Fresh', t: 'Fresh, and made from approved parts',
+    b: 'The ledger must show this session issued here, with this nonce, no earlier outcome, the current epoch and less than 900 s. The image, firmware, Cedar bundle, tool catalog and policy bundle must equal the reference values.' },
+  { s: 21, e: 29, chip: 'OPA', t: 'OPA decides',
+    b: 'The findings and the facts (tools called, destinations, input served) go to OPA. The first rule that matches wins: quarantine, then deny, then restrict. None matches, so the outcome is allow. appraisal.json is written, unsigned.' },
+  { s: 29, e: 35, chip: 'Lease', t: 'A lease, not a publication',
+    b: 'Only allow gets a lease: an unsigned ledger record that grants publish_result for 600 s, at this epoch, for the exact SHA-256 of result.txt. It still needs a person.' },
+  { s: 35, e: 41, chip: 'Approve', t: 'A person approves',
+    b: 'The operator reviews what the lease would release and approves it with rae lease approve. The approval is appended to the ledger.',
+    note: 'The approver\'s name is a label; it is not authenticated.' },
+  { s: 41, e: 53, chip: 'Publish', t: 'Publish once, under the lease',
+    b: 'A fresh publish sandbox lets the agent make one call, publish_result. Cedar allows it only in the publish workflow. The MCP server asks the RAE whether the lease is valid, checks the bytes against it, then publishes.',
+    note: 'The publish step itself is unsigned and unappraised.' },
+  { s: 53, e: 58, chip: 'Not twice', t: 'Not twice',
+    b: 'Run it again under the same lease and the MCP server refuses: the session\'s published folder already exists.' },
+  { s: 58, e: 67, chip: 'Quarantine', t: 'Changed evidence: quarantine',
+    b: 'Another session, B, whose result.txt was edited after signing. The file no longer matches the statement, a tamper finding, so OPA decides quarantine. The agent gets no new challenge and no lease until recovery.' },
+  { s: 67, e: 78, chip: 'Recovery', t: 'Recovery raises the epoch',
+    b: 'The RAE hashes the quarantined evidence, the suspect sandboxes are deleted, the rebuild is recorded, and recovery completes by raising the epoch. Evidence and leases from the old epoch earn nothing.' },
+];
+const END = scenes.at(-1).e;
+
+const wires = [
+  { at: 0, c: 'var(--blue)', p: 'Runner → RAE <span>· command line</span>',
+    b: `$ rae appraise runs/20261209T173613Z-2b6a8720
+reads  the run folder · rae/state/ (ledger, epoch) · trust/keys/ (enrolled public keys)
+       trust/reference-values.json · rae/policy/ (OPA bundle)` },
+  { at: 6, c: 'var(--blue)', p: 'Verifier <span>· rae/src/verifier/session_record.rs</span>',
+    b: `1  ES256 over SHA-256(RFC 8785 record); the key in cnf must be the enrolled slot 2 key
+2  SHA-256(session-provenance.json) == the record's reference digest
+3  every named file hashed again; only matching files are read further` },
+  { at: 10.3, c: 'var(--blue)', p: 'Verifier <span>· stages 4 to 6</span>',
+    b: `4  replay cmcp-audit.json entry by entry (prev_entry_hash); the tip agrees with the claim
+5  claim.attestation_generated_at inside [issued_at, expires_at] of the challenge
+6  COSE_Sign1 checked with the slot 0 key; payload digest == D, serial == the enrolled one` },
+  { at: 15, c: 'var(--cyan)', p: 'Freshness and reference values',
+    b: `ledger    issued by this RAE · nonce equal · no outcome yet (else <u>replay</u>)
+          epoch == current · now ≤ issued_at + 900 s (else <u>deny</u>)
+refvalue  image_digest · device_firmware · catalog and Cedar hashes from cMCP's claim
+          · enforcement_mode · OPA bundle SHA-256      (else class <u>unapproved</u>)` },
+  { at: 21, c: 'var(--violet)', p: 'RAE → OPA <span>· opa eval --format json, query data.rae.lease.decision</span>',
+    b: `{"agent":"gateway-fixture","session":…,"epoch":8,"findings":[],
+ "facts":{"tool_calls":[read_file allow, write_file allow],
+          "destinations":["host.lima.internal:8443"],"input_served":true,"transcript_complete":true}}` },
+  { at: 24.9, c: 'var(--violet)', p: 'OPA → RAE <span>· the decision</span>',
+    b: `{"outcome":"<b>allow</b>","reasons":["evidence valid and complete; the task stayed within …"],
+ "obligations":[],"lease":{"capabilities":["publish_result"],"approval":["publish_result"],
+ "ttl_seconds":600}}      <i># appraisal.json written, "signed": false; the ledger appends the outcome</i>` },
+  { at: 29, c: 'var(--amber)', p: 'RAE ledger <span>· the lease, inside the outcome event</span>',
+    b: `{"id":"6c3fb723…","session":…,"epoch":8,"outcome":"allow","capabilities":["publish_result"],
+ "needs_approval":["publish_result"],"issued_at":t,"expires_at":t+600,
+ "result_sha256":"sha256:e93eec0e…","appraisal_sha256":…,"policy_sha256":…}` },
+  { at: 35, c: 'var(--amber)', p: 'Operator → RAE <span>· command line</span>',
+    b: `$ scripts/publish_result.sh &lt;session&gt; --review   <i># the lease, result.txt and its SHA-256</i>
+$ rae lease approve 6c3fb723… --capability publish_result --by &lt;name&gt;
+ledger: lease_approved` },
+  { at: 41, c: 'var(--amber)', p: 'publish_result.sh <span>· a new sandbox with the publish policy</span>',
+    b: `openshell sandbox create --policy gateway-publish.yaml   <i># tools/call publish_result only</i>
+the run's own fixture snapshot runs in publish mode with the lease id` },
+  { at: 43, c: 'var(--cyan)', p: 'Agent → cMCP <span>· HTTP POST /mcp, JSON-RPC 2.0</span>',
+    b: `{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"<b>publish_result</b>",
+ "arguments":{"path":"result.txt","lease_id":"6c3fb723…"},"_cmcp":{"workflow_id":"gateway-publish",…}}}
+Cedar permit, rule "publish-result"; then over stdio to the MCP server` },
+  { at: 45.4, c: 'var(--violet)', p: 'MCP server → RAE <span>· command line, JSON on stdout</span>',
+    b: `$ rae lease check 6c3fb723… --capability publish_result
+{"valid":true,"lease":{…},"findings":[]}
+refused on lease.expired · lease.approval · lease.epoch · lease.superseded · lease.agent_contained` },
+  { at: 48.6, c: 'var(--violet)', p: 'MCP server <span>· bytes, then once</span>',
+    b: `SHA-256(result.txt) == lease.result_sha256             <i># else publish.result_digest</i>
+mkdir published/&lt;session&gt;                            <i># exclusive: one publish per session</i>
+writes result.txt and publication.json (lease, sha256, approvals, published_at)` },
+  { at: 51, c: 'var(--violet)', p: 'Reply <span>· stdio, then HTTP</span>',
+    b: `← {"result":{"content":[{"type":"text","text":"published &lt;session&gt;/result.txt sha256:e93eec0e…"}],
+   "isError":false}}` },
+  { at: 53, c: 'var(--red)', p: 'Second call, same lease',
+    b: `→ tools/call publish_result {"path":"result.txt","lease_id":"6c3fb723…"}
+← "PermissionError: session &lt;session&gt; has already published (lease 6c3fb723…)"
+cMCP 0.7.0 drops isError: the refusal reaches the agent as plain text` },
+  { at: 58, c: 'var(--red)', p: 'Session B <span>· one changed file</span>',
+    b: `<u>session.file.result</u>  tamper  "gateway/result.txt (result) does not match its digest"
+OPA → {"outcome":"<u>quarantine</u>","obligations":["preserve_evidence","rebuild_sandbox",
+                                        "raise_epoch","fresh_session"]}` },
+  { at: 64, c: 'var(--red)', p: 'A quarantined agent',
+    b: `$ rae session open --agent gateway-fixture
+<u>agent gateway-fixture is quarantined: no challenge until recovery completes</u>
+rae lease check → lease.agent_contained` },
+  { at: 67, c: 'var(--amber)', p: 'scripts/recover_agent.sh <span>· four steps, stops at the first failure</span>',
+    b: `$ rae agent recover-begin gateway-fixture        <i># hashes the quarantined runs' evidence</i>
+$ openshell sandbox delete &lt;suspect sandbox&gt;
+$ rae agent sandbox-rebuilt gateway-fixture --note …
+$ rae agent recover-complete gateway-fixture     <i># rae/state/epoch.json 8 → 9</i>` },
+  { at: 73, c: 'var(--green)', p: 'After the epoch is raised',
+    b: `old evidence   ledger.epoch, eat.epoch → replay → quarantine
+old leases     lease.epoch → refused
+the board      SIGN_TRACE / SIGN_EAT with epoch 8 → ERR 9 epoch_stale
+the agent      restricted; rae session open issues a fresh challenge at epoch 9` },
+];
+
+// ---- tiny seekable timeline: every value is a function of t ----
+const EASE = {
+  linear: p => p,
+  inOut: p => p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2,
+  back: p => 1 + 2.70158 * Math.pow(p - 1, 3) + 1.70158 * Math.pow(p - 1, 2),
+};
+const tracks = new Map();
+function add(id, prop, start, dur, from, to, ease = 'inOut', extra = {}) {
+  const el = document.getElementById(id);
+  if (!el) throw new Error('missing #' + id);
+  if (prop === 's' || prop === 'along') el.classList.add('fx');  // scale about its own centre
+  if (!tracks.has(el)) tracks.set(el, {});
+  (tracks.get(el)[prop] ??= []).push({ start, dur, from, to, ease: EASE[ease], ...extra });
+}
+const fadeIn = (id, t, d = .5) => add(id, 'opacity', t, d, 0, 1);
+const fadeOut = (id, t, d = .5) => add(id, 'opacity', t, d, 1, 0);
+const fadeTo = (id, t, from, to, d = .5) => add(id, 'opacity', t, d, from, to);
+const hide = (...ids) => ids.forEach(id => add(id, 'opacity', 0, 0, 0, 0));
+const pop = (id, t, d = .55) => { fadeIn(id, t, d * .6); add(id, 's', t, d, .6, 1, 'back'); };
+const glow = (id, t0, t1) => { fadeIn(id, t0, .6); fadeOut(id, t1 - .6, .6); };
+const pulse = (id, t, n = 1, per = .8) => { for (let i = 0; i < n; i++) { add(id, 'opacity', t + i * per, per / 2, 0, .85); add(id, 'opacity', t + i * per + per / 2, per / 2, .85, 0); } };
+const swap = (out, inn, t) => { fadeOut(out, t, .3); pop(inn, t); };
+function travel(id, pathId, t, d, rev = false) {
+  add(id, 'opacity', t, .15, 0, 1);
+  add(id, 'along', t, d, rev ? 1 : 0, rev ? 0 : 1, 'inOut', { path: document.getElementById(pathId) });
+  add(id, 'opacity', t + d - .1, .2, 1, 0);
+}
+
+function render(t) {
+  for (const [el, props] of tracks) {
+    let x = 0, y = 0, s = 1, moved = false;
+    for (const prop in props) {
+      const list = props[prop];
+      let tr = list[0], k = 0;
+      if (t >= tr.start) {
+        for (const c of list) if (c.start <= t) tr = c;
+        k = tr.ease(tr.dur ? Math.min(1, (t - tr.start) / tr.dur) : 1);
+      }
+      const v = tr.from + (tr.to - tr.from) * k;
+      if (prop === 'opacity') el.style.opacity = v;
+      else if (prop === 'draw') el.style.strokeDashoffset = 1 - v;
+      else if (prop === 's') { s = v; moved = true; }
+      else if (prop === 'along') { const p = tr.path.getPointAtLength(v * tr.path.getTotalLength()); x = p.x; y = p.y; moved = true; }
+    }
+    if (moved) el.style.transform = `translate(${x}px, ${y}px) scale(${s})`;
+  }
+}
+
+// ---- the story ----
+['z-run', 'z-ver', 'z-opa', 'z-led', 'z-op', 'z-pub', 'z-rec'].forEach((z, i) => fadeIn(z, i * .1, .7));
+hide('hl-run', 'hl-ver', 'hl-opa', 'hl-led', 'hl-op', 'hl-pub', 'hl-rec', 'ep-hl', 'person-hl', 'ep9');
+fadeIn('e0', .8);
+['LP', 'lp-lbl'].forEach(id => fadeIn(id, .8, .8));
+['P1', 'P2', 'P3', 'R1'].forEach(id => fadeIn(id, 41.6, .6));
+
+// 1 the run arrives
+glow('hl-run', .8, 6);
+FILES.forEach((_, i) => fadeIn('f' + i, 1.2 + i * .25, .4));
+glow('hl-ver', 3.6, 21);
+
+// 2 verifier stages 1 to 6
+const LIGHT = [[0], [2], [3, 4, 5, 6, 7, 8], [4, 5], [5, 3], [1, 0]];
+LIGHT.forEach((files, i) => {
+  const t = 6.3 + i * 1.4;
+  pulse('rh' + i, t, 1, .9);
+  files.forEach(f => pulse('fh' + f, t, 1, .9));
+  pop('ok' + i, t + .8, .4);
+});
+
+// 3 ledger and reference values
+glow('hl-led', 15, 21);
+pulse('rh6', 15.3, 1, 1); pulse('eh0', 15.3, 1, 1);
+pop('ok6', 16.3, .4);
+pulse('rh7', 17.6, 1, 1); pulse('fh5', 17.6, 1, 1); pulse('fh8', 17.6, 1, 1);
+pop('ok7', 18.6, .4);
+
+// 4 OPA
+glow('hl-opa', 21, 29);
+pop('opa-in', 21.4);
+fadeIn('in1', 21.8); fadeIn('in2', 22.0); fadeIn('in3', 22.2);
+hide('in1b', 'qyes', 'dyes', 'ryes', 'qlit', 'dlit', 'rlit');
+fadeIn('qno', 23.0, .3); fadeIn('dno', 23.6, .3); fadeIn('rno', 24.2, .3);
+fadeIn('alit', 24.9, .4); fadeTo('alit', 25.3, 1, .55, .6); pop('ayes', 24.9, .4);
+pop('f-appr', 26.2);
+glow('hl-led', 26.6, 29.5); pop('e1', 27.0);
+pop('s0', 27.4);
+
+// 5 lease
+glow('hl-op', 29, 41);
+pop('lease', 29.6);
+LEASE.forEach((_, i) => { fadeIn('lk' + i, 30.0 + i * .25, .3); fadeIn('lv' + i, 30.0 + i * .25, .3); });
+fadeIn('ring', 30.0, .3); add('ring', 'draw', 30.0, 48, 1, .2, 'linear');
+pop('lwait', 31.8);
+fadeIn('person', 29.3, .5);
+
+// 6 approval
+pulse('person-hl', 35.4, 2, .9);
+swap('lv2', 'lf2b', 37.4);
+swap('lwait', 'lok', 37.6);
+glow('hl-led', 37.6, 40.6); pop('e2', 38.0);
+
+// 7 publish
+glow('hl-pub', 41, 58);
+pop('n1', 41.4); fadeIn('n2', 41.7); fadeIn('n3', 41.9); fadeIn('n4', 42.1);
+travel('d1', 'P1', 43.0, .8);
+pulse('kh0', 43.8, 1, .8); pop('n2ok', 44.0, .4); pop('k0', 44.1, .4);
+travel('d1', 'P2', 44.5, .8);
+travel('d2', 'LP', 45.4, 1.5);
+glow('hl-led', 45.6, 48.8);
+travel('d2', 'LP', 47.0, 1.4, true);
+pulse('kh1', 48.2, 1, .8); pop('n3a', 48.4, .4); pop('k1', 48.4, .4);
+pulse('kh2', 49.0, 1, .8); pop('n3b', 49.2, .4); pop('k2', 49.2, .4);
+travel('d3', 'P3', 49.6, .6);
+pop('o1', 50.2, .4); pop('o2', 50.5, .4);
+pulse('kh3', 50.4, 1, .8); pop('n3c', 50.6, .4); pop('k3', 50.6, .4);
+travel('d4', 'R1', 51.0, 1.2);
+
+// 8 not twice
+hide('n3x', 'k3x');
+travel('d5', 'P1', 53.4, .7);
+travel('d5', 'P2', 54.2, .7);
+pulse('kh3', 55.0, 1, .8);
+swap('n3c', 'n3x', 55.2); swap('k3', 'k3x', 55.2);
+travel('d6', 'R1', 55.8, 1.1);
+
+// 9 session B: quarantine
+glow('hl-ver', 58, 64);
+hide('sessB', 'f-tamper', 'rd2b', 'bad2');
+pop('sessB', 58.3); pop('f-tamper', 58.8);
+pulse('rh2', 59.4, 1, .9);
+swap('rd2', 'rd2b', 60.0); swap('ok2', 'bad2', 60.0);
+glow('hl-opa', 61, 66);
+swap('in1', 'in1b', 61.2);
+fadeOut('alit', 61.6, .4); fadeOut('ayes', 61.6, .3); fadeIn('ano', 61.8, .3);
+fadeOut('qno', 62.1, .2); fadeIn('qlit', 62.2, .4); fadeTo('qlit', 62.6, 1, .6, .6); pop('qyes', 62.2, .4);
+glow('hl-led', 62.6, 65); pop('e3', 63.0);
+glow('hl-rec', 63.4, 78);
+fadeTo('s0', 64.0, 1, .35); fadeIn('sl1', 64.0, .4); fadeTo('sl1', 64.4, 1, .5, .5); hide('s1', 's2', 's3', 'sl2', 'sl3'); pop('s1', 64.0);
+hide('ano');
+
+// 10 recovery
+glow('hl-led', 67.6, 78);
+pop('e4', 68.0);
+fadeTo('s1', 68.2, 1, .35); fadeOut('sl1', 68.2, .4); pop('s2', 68.2); fadeIn('sl2', 68.2, .4); fadeTo('sl2', 68.6, 1, .5, .5);
+pop('e5', 70.0);
+pop('e6', 72.0);
+fadeTo('s2', 72.2, 1, .35); fadeOut('sl2', 72.2, .4); pop('s3', 72.2); fadeIn('sl3', 72.2, .4); fadeTo('sl3', 72.6, 1, .5, .5);
+pulse('ep-hl', 72.4, 2, .8); swap('ep8', 'ep9', 72.6);
+['note1', 'note2', 'note3', 'note4'].forEach((id, i) => fadeIn(id, 73.6 + i * .4));
+
+// Tracks may be added out of time order; render picks the latest one that has started.
+for (const props of tracks.values()) for (const list of Object.values(props)) list.sort((a, b) => a.start - b.start);
+
+// Click a box to see it large; click again or press Esc to go back.
+const svgEl = document.querySelector('svg');
+const FULL = [0, 0, 1600, 840], PAD = 30;
+let view = FULL, zoomed = false, zoomAnim = 0;
+const zones = [...document.querySelectorAll('g[id^="z-"] .zbox')].map(r => {
+  const b = r.getBBox();
+  return [b.x - PAD, b.y - PAD, b.width + 2 * PAD, b.height + 2 * PAD];
+});
+function zoomTo(target) {
+  const from = view, start = performance.now();
+  zoomed = target !== FULL;
+  svgEl.style.cursor = zoomed ? 'zoom-out' : 'zoom-in';
+  cancelAnimationFrame(zoomAnim);
+  const step = now => {
+    const k = EASE.inOut(Math.min(1, (now - start) / 450));
+    view = from.map((a, i) => a + (target[i] - a) * k);
+    svgEl.setAttribute('viewBox', view.join(' '));
+    if (k < 1) zoomAnim = requestAnimationFrame(step);
+  };
+  zoomAnim = requestAnimationFrame(step);
+}
+svgEl.style.cursor = 'zoom-in';
+svgEl.addEventListener('click', e => {
+  if (zoomed) return zoomTo(FULL);
+  const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(svgEl.getScreenCTM().inverse());
+  const z = zones.find(([x, y, w, h]) => p.x >= x + PAD && p.x <= x + w - PAD && p.y >= y + PAD && p.y <= y + h - PAD);
+  if (z) zoomTo(z);
+});
+const fullscreen = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+
+// ---- playback ----
+const $ = id => document.getElementById(id);
+let t = 0, playing = true, stepMode = false, speed = 1, last = null;
+const chips = scenes.map((sc, i) => {
+  const b = document.createElement('button');
+  b.textContent = `${i + 1} ${sc.chip}`;
+  b.onclick = () => seek(sc.s, true);
+  $('chips').append(b);
+  return b;
+});
+const sceneIndex = () => Math.max(0, scenes.findIndex(sc => t > sc.s && t <= sc.e));
+let shown = -1, shownWire = null;
+function paint() {
+  render(t);
+  const i = sceneIndex(), sc = scenes[i];
+  if (i !== shown) {
+    shown = i;
+    $('num').innerHTML = `${i + 1}<small>/${scenes.length}</small>`;
+    $('cap-t').textContent = sc.t;
+    $('cap-b').innerHTML = sc.b + (sc.note ? `<br><span class="note">${sc.note}</span>` : '');
+    chips.forEach((c, j) => c.classList.toggle('active', j === i));
+  }
+  const w = wires.findLast(x => t > x.at) ?? wires[0];
+  if (w !== shownWire) {
+    shownWire = w;
+    $('w-proto').innerHTML = w.p; $('w-proto').style.color = w.c;
+    $('w-body').innerHTML = w.b;
+  }
+  $('scrub').value = t;
+  $('b-play').textContent = playing ? 'Pause' : (t >= END ? 'Replay' : 'Play');
+}
+function seek(to, play = playing) { t = Math.max(0, Math.min(END, to)); playing = play; paint(); }
+function toggle() { if (t >= END) t = 0; playing = !playing; paint(); }
+function next() { const i = sceneIndex(); seek(i + 1 < scenes.length ? scenes[i + 1].s : END, true); }
+function prev() { const i = sceneIndex(); seek(t - scenes[i].s > 1.2 || i === 0 ? scenes[i].s : scenes[i - 1].s, true); }
+function frame(now) {
+  const dt = last === null ? 0 : (now - last) / 1000;
+  last = now;
+  if (playing) {
+    const before = t;
+    t = Math.min(END, t + dt * speed);
+    const stop = stepMode && scenes.find(sc => before < sc.e && t >= sc.e);
+    if (stop) { t = stop.e; playing = false; }
+    if (t >= END) playing = false;
+    paint();
+  }
+  requestAnimationFrame(frame);
+}
+$('b-play').onclick = toggle;
+$('b-full').onclick = fullscreen;
+$('b-next').onclick = next;
+$('b-prev').onclick = prev;
+$('b-step').onclick = () => { stepMode = !stepMode; $('b-step').classList.toggle('on', stepMode); };
+$('b-speed').onchange = e => { speed = +e.target.value; };
+$('scrub').oninput = e => seek(+e.target.value, false);
+addEventListener('keydown', e => {
+  if (e.target.tagName === 'SELECT') return;
+  if (e.key === ' ' || e.key === 'k') { e.preventDefault(); toggle(); }
+  else if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); next(); }
+  else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); prev(); }
+  else if (e.key === 'Escape' && zoomed) zoomTo(FULL);
+  else if (e.key === 'Home') seek(0, true);
+  else if (e.key === 's') $('b-step').click();
+  else if (e.key === 'f') fullscreen();
+});
+paint();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

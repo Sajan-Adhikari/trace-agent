@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One session, end to end</title>
+<style>
+  :root {
+    --bg: #080d1a; --ink: #e7ecf6; --muted: #8a94ad; --line: #26304a;
+    --amber: #f5a524; --cyan: #22d3ee; --violet: #a78bfa; --green: #34d399;
+    --pink: #f472b6; --blue: #60a5fa; --red: #f87171;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink);
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .stage { height: 100vh; display: flex; flex-direction: column; padding: 18px 28px 16px; gap: 10px;
+    background: radial-gradient(1200px 600px at 20% 0%, #13204066, transparent),
+                radial-gradient(900px 500px at 100% 100%, #2a133566, transparent); }
+  header { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; }
+  h1 { margin: 0; font-size: 22px; font-weight: 650; letter-spacing: -0.01em; }
+  header p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+  .controls { display: flex; gap: 8px; align-items: center; flex-shrink: 0; white-space: nowrap; }
+  button, select { background: #121a2e; color: var(--ink); border: 1px solid var(--line); border-radius: 8px;
+    padding: 6px 12px; font: 500 13px inherit; font-family: inherit; cursor: pointer; }
+  button:hover, select:hover { border-color: #3b4870; }
+  button.on { border-color: var(--green); color: var(--green); }
+  main { flex: 1; min-height: 0; display: flex; }
+  svg { width: 100%; height: 100%; }
+  footer { display: grid; grid-template-columns: 64px minmax(280px, 1fr) minmax(480px, 1.45fr); gap: 6px 18px; align-items: start; }
+  .bar { grid-column: 2 / 4; }
+  .wire { background: #05080f; border: 1px solid #26304a; border-radius: 10px; padding: 8px 12px; min-height: 112px; }
+  .wire .proto { font-size: 11.5px; font-weight: 650; letter-spacing: .02em; margin-bottom: 4px; }
+  .wire .proto span { color: var(--muted); font-weight: 400; }
+  .wire pre { margin: 0; font: 11.5px/1.5 ui-monospace, "SF Mono", Menlo, monospace; color: #c3cbdd; white-space: pre-wrap; }
+  .wire pre b { color: #86efac; font-weight: 500; }
+  .wire pre i { color: #f9a8d4; font-style: normal; }
+  .num { grid-row: span 2; font: 700 34px ui-monospace, "SF Mono", Menlo, monospace; color: var(--muted); line-height: 1; }
+  .num small { font-size: 14px; }
+  .cap h2 { margin: 0; font-size: 19px; font-weight: 650; }
+  .cap p { margin: 3px 0 0; font-size: 14.5px; color: #c3cbdd; max-width: 1100px; line-height: 1.45; min-height: 42px; }
+  .cap .note { color: var(--muted); font-size: 12.5px; }
+  .bar { display: flex; flex-direction: column; gap: 8px; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chips button { padding: 4px 10px; font-size: 12px; color: var(--muted); }
+  .chips button.active { color: var(--ink); border-color: var(--cyan); background: #0f2333; }
+  input[type=range] { width: 100%; accent-color: var(--cyan); }
+  .hint { color: var(--muted); font-size: 11.5px; }
+
+  /* scene */
+  .zbox { fill: color-mix(in srgb, var(--c) 5%, transparent); stroke: var(--c); stroke-opacity: .5; stroke-width: 1.5; }
+  .zhl { fill: none; stroke: var(--c); stroke-width: 3; filter: url(#glow); }
+  .ztitle { fill: var(--ink); font-size: 19px; font-weight: 650; }
+  .zsub { fill: var(--muted); font-size: 13px; }
+  .lbl { fill: var(--ink); font-size: 14px; }
+  .sm { fill: var(--muted); font-size: 12.5px; }
+  .mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+  .b { font-weight: 650; }
+  .card { fill: #0d1427; stroke: var(--c); stroke-opacity: .7; stroke-width: 1.2; }
+  .bus { fill: none; stroke: #2b3756; stroke-width: 2; }
+  .draw { stroke-dasharray: 1 1; stroke-dashoffset: 1; }
+  .glowline { fill: none; stroke: var(--c); stroke-width: 2.5; filter: url(#glow); }
+  .pk rect { stroke-width: 1.2; }
+  .pk text { font-size: 13px; text-anchor: middle; dominant-baseline: central; }
+  .fx { transform-box: fill-box; transform-origin: center; }
+  .proto-pill rect { fill: #0b1222; stroke-width: 1; }
+  .proto-pill text { font: 11px ui-monospace, "SF Mono", Menlo, monospace; text-anchor: middle; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <header>
+    <div>
+      <h1>From a contained agent to a hardware-signed record</h1>
+      <p>Hardware Signed TRACE AI Agent · one session, step by step</p>
+    </div>
+    <div class="controls">
+      <button id="b-prev" title="Previous step (←)">◀</button>
+      <button id="b-play" title="Play or pause (Space)">Pause</button>
+      <button id="b-next" title="Next step (→)">▶</button>
+      <button id="b-step" title="Pause after each step (S)">Pause after each step</button>
+      <select id="b-speed" title="Speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
+      <button id="b-full" title="Full screen (F)">⛶ Full screen</button>
+    </div>
+  </header>
+
+  <main>
+<svg viewBox="0 0 1600 840" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Pipeline animation">
+  <defs>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#fff" stroke-opacity=".035"/>
+    </pattern>
+    <symbol id="doc" viewBox="0 0 14 18"><path d="M1 1h8l4 4v12H1z" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M9 1v4h4" fill="none" stroke="currentColor" stroke-width="1.4"/></symbol>
+  </defs>
+  <rect width="1600" height="840" fill="url(#grid)"/>
+  <g id="zone-key" font-size="13" fill="#c3cbdd">
+    <rect x="1100" y="12" width="22" height="14" rx="4" fill="none" stroke="#f5a524" stroke-dasharray="4 3"/>
+    <text x="1130" y="24">inside a sandbox · untrusted</text>
+    <rect x="1340" y="12" width="22" height="14" rx="4" fill="none" stroke="#8a94ad"/>
+    <text x="1370" y="24">on the host · outside the sandbox</text>
+  </g>
+
+  <!-- ===== Runtime row ===== -->
+  <g id="z-sandbox" style="--c: var(--amber)">
+    <rect id="hl-sandbox" class="zhl" x="40" y="40" width="380" height="360" rx="18"/>
+    <rect class="zbox" x="40" y="40" width="380" height="360" rx="18" stroke-dasharray="8 6"/>
+    <text class="ztitle" x="64" y="80">OpenShell sandbox</text>
+    <rect x="246" y="63" width="104" height="22" rx="11" fill="#2b1f08" stroke="#f5a524" stroke-opacity=".6"/>
+    <text class="sm" x="298" y="78" text-anchor="middle" fill="#f5c36a" style="fill:#f5c36a">default-deny</text>
+  </g>
+
+  <g id="agent" class="fx">
+    <rect x="130" y="150" width="200" height="110" rx="14" fill="#121a31" stroke="#f5a524" stroke-width="1.5"/>
+    <rect x="150" y="172" width="42" height="32" rx="6" fill="#1d1608" stroke="#f5a524"/>
+    <text class="mono" x="171" y="193" text-anchor="middle" font-size="14" fill="#f5a524">&gt;_</text>
+    <text class="lbl b" x="206" y="187" font-size="18">Agent</text>
+    <text class="sm mono" x="206" y="205">fixture.py</text>
+    <text class="sm" x="150" y="238">deterministic script</text>
+  </g>
+
+  <g id="deny-net" class="fx">
+    <rect x="170" y="28" width="120" height="24" rx="12" fill="#2a1216" stroke="#f87171"/>
+    <text x="230" y="44" text-anchor="middle" font-size="13" fill="#fca5a5">✕ network</text>
+  </g>
+  <g id="deny-fs" class="fx">
+    <rect x="4" y="290" width="112" height="24" rx="12" fill="#2a1216" stroke="#f87171"/>
+    <text x="60" y="306" text-anchor="middle" font-size="13" fill="#fca5a5">✕ host files</text>
+  </g>
+
+  <rect id="port" x="411" y="150" width="18" height="120" rx="5" fill="#f5a524" filter="url(#glow)"/>
+  <text id="port-lbl" class="sm" x="420" y="128" text-anchor="middle" style="fill:#f5c36a">only exit · :8443</text>
+
+  <g id="doc-ocsf" class="fx">
+    <rect x="64" y="382" width="166" height="32" rx="8" fill="#14182a" stroke="#f5a524" stroke-opacity=".6"/>
+    <use href="#doc" x="76" y="389" width="13" height="17" style="color:#f5a524"/>
+    <text class="lbl" x="96" y="403" font-size="13">OpenShell OCSF log</text>
+  </g>
+  <g id="doc-pol" class="fx">
+    <rect x="236" y="382" width="168" height="32" rx="8" fill="#14182a" stroke="#f5a524" stroke-opacity=".6"/>
+    <use href="#doc" x="248" y="389" width="13" height="17" style="color:#f5a524"/>
+    <text class="lbl" x="268" y="403" font-size="13">effective policy</text>
+  </g>
+  <g id="closed" class="fx">
+    <rect x="150" y="284" width="160" height="30" rx="15" fill="#1a1a1a" stroke="#8a94ad"/>
+    <text x="230" y="304" text-anchor="middle" font-size="14" fill="#c3cbdd">session ended</text>
+  </g>
+
+  <g id="z-gateway" style="--c: var(--cyan)">
+    <rect id="hl-gateway" class="zhl" x="560" y="60" width="330" height="330" rx="18"/>
+    <rect class="zbox" x="560" y="60" width="330" height="330" rx="18"/>
+    <text class="ztitle" x="584" y="96">cMCP gateway</text>
+    <text class="zsub" x="584" y="116">every tool call passes here</text>
+  </g>
+  <g id="claim" class="fx">
+    <rect x="814" y="76" width="62" height="26" rx="7" fill="#0c2230" stroke="#22d3ee"/>
+    <text x="845" y="94" text-anchor="middle" font-size="13" fill="#a5f3fc">claim</text>
+  </g>
+
+  <g style="--c: var(--cyan)">
+    <rect id="cedar-hl" class="zhl" x="640" y="134" width="170" height="74" rx="12"/>
+    <rect class="card" x="640" y="134" width="170" height="74" rx="12"/>
+    <path d="M664 152l12 5v9c0 8-6 13-12 15-6-2-12-7-12-15v-9z" fill="none" stroke="#22d3ee" stroke-width="1.5"/>
+    <text class="lbl b" x="688" y="164">Cedar policy</text>
+    <text id="cedar-wait" class="sm mono" x="688" y="186">waiting</text>
+    <text id="cedar-ok" class="mono" x="688" y="186" font-size="13" fill="#34d399">permit ✓</text>
+  </g>
+
+  <text class="sm" x="584" y="292">cMCP audit chain · hash-linked</text>
+  <g id="tip" class="fx">
+    <rect x="775" y="280" width="112" height="18" rx="9" fill="#0c2230" stroke="#22d3ee"/>
+    <text x="831" y="293" text-anchor="middle" font-size="12" fill="#a5f3fc">+ #3 session_end</text>
+  </g>
+  <g id="blk1" class="fx">
+    <rect x="584" y="304" width="130" height="56" rx="8" fill="#0c1d2b" stroke="#22d3ee" stroke-opacity=".8"/>
+    <text class="lbl b" x="598" y="326" style="font-size:13px">#1 tool_call</text>
+    <text class="sm mono" x="598" y="346" style="font-size:11px">read_file</text>
+    <text class="sm mono" x="702" y="346" text-anchor="end" font-size="11.5">a41f…</text>
+  </g>
+  <path id="link1" class="draw glowline" style="--c: var(--cyan)" pathLength="1" d="M714 332H744"/>
+  <g id="blk2" class="fx">
+    <rect x="744" y="304" width="130" height="56" rx="8" fill="#0c1d2b" stroke="#22d3ee" stroke-opacity=".8"/>
+    <text class="lbl b" x="758" y="326" style="font-size:13px">#2 tool_call</text>
+    <text class="sm mono" x="758" y="346" style="font-size:11px">write_file</text>
+    <text class="sm mono" x="862" y="346" text-anchor="end" font-size="11.5">← #1</text>
+  </g>
+
+  <g id="z-mcp" style="--c: var(--violet)">
+    <rect id="hl-mcp" class="zhl" x="1040" y="80" width="300" height="290" rx="18"/>
+    <rect class="zbox" x="1040" y="80" width="300" height="290" rx="18"/>
+    <text class="ztitle" x="1064" y="116">MCP server</text>
+    <text class="zsub" x="1064" y="136">the approved tools</text>
+  </g>
+  <g style="--c: var(--violet)">
+    <rect id="read-hl" class="zhl" x="1065" y="150" width="250" height="44" rx="10"/>
+    <rect class="card" x="1065" y="150" width="250" height="44" rx="10"/>
+    <text class="mono" x="1085" y="177" font-size="14" fill="#ddd6fe">read_file</text>
+    <text class="sm" x="1300" y="177" text-anchor="end">workspace only</text>
+    <rect id="write-hl" class="zhl" x="1065" y="202" width="250" height="44" rx="10"/>
+    <rect class="card" x="1065" y="202" width="250" height="44" rx="10"/>
+    <text class="mono" x="1085" y="229" font-size="14" fill="#ddd6fe">write_file</text>
+    <text class="sm" x="1300" y="229" text-anchor="end">workspace only</text>
+  </g>
+
+  <g id="z-ws" style="--c: #8a94ad">
+    <rect class="zbox" x="1380" y="80" width="180" height="290" rx="16" stroke-dasharray="5 5"/>
+    <text class="ztitle" x="1400" y="116" font-size="16">workspace</text>
+  </g>
+  <g id="f-input" class="fx">
+    <rect x="1410" y="150" width="130" height="44" rx="10" fill="#141a2c" stroke="#8a94ad"/>
+    <use href="#doc" x="1424" y="163" width="14" height="18" style="color:#c3cbdd"/>
+    <text class="lbl mono" x="1446" y="177" font-size="13.5">input.txt</text>
+  </g>
+  <g id="f-result" class="fx">
+    <rect x="1410" y="205" width="130" height="44" rx="10" fill="#0f241d" stroke="#34d399"/>
+    <use href="#doc" x="1424" y="218" width="14" height="18" style="color:#34d399"/>
+    <text class="lbl mono" x="1446" y="232" font-size="13.5">result.txt</text>
+  </g>
+
+  <g id="pr-http" class="proto-pill"><rect x="431" y="139" width="206" height="20" rx="10" stroke="#22d3ee"/><text x="534" y="153" fill="#a5f3fc">HTTP POST /mcp · JSON-RPC 2.0</text></g>
+  <g id="pr-stdio" class="proto-pill"><rect x="842" y="139" width="186" height="20" rx="10" stroke="#a78bfa"/><text x="935" y="153" fill="#ddd6fe">stdio · JSON-RPC 2.0 lines</text></g>
+  <g id="pr-fs" class="proto-pill"><rect x="1318" y="252" width="88" height="20" rx="10" stroke="#8a94ad"/><text x="1362" y="266" fill="#c3cbdd">file I/O</text></g>
+  <path id="bus-a" class="bus" d="M330 170H640"/>
+  <path id="bus-b" class="bus" d="M810 170H1065"/>
+  <path id="bus-r1" class="bus" stroke-dasharray="4 5" d="M1065 172C1040 172 1040 250 1010 250H330"/>
+  <path id="bus-r2" class="bus" stroke-dasharray="4 5" d="M1065 224C1040 224 1040 250 1010 250H330"/>
+  <path id="ln-read" class="draw glowline" style="--c: var(--violet)" pathLength="1" d="M1315 172H1410"/>
+  <path id="ln-write" class="draw glowline" style="--c: var(--violet)" pathLength="1" d="M1315 224C1360 224 1370 227 1410 227"/>
+
+  <!-- ===== Host row ===== -->
+  <line id="divider" x1="40" y1="432" x2="1560" y2="432" stroke="#3b4870" stroke-dasharray="3 6"/>
+  <g id="divider-lbl">
+    <rect x="690" y="420" width="220" height="24" rx="12" fill="#0d1427" stroke="#3b4870"/>
+    <text x="800" y="436" text-anchor="middle" font-size="13" fill="#c3cbdd">host · outside the sandbox</text>
+  </g>
+
+  <g id="z-rae" style="--c: var(--blue)">
+    <rect id="hl-rae" class="zhl" x="40" y="460" width="300" height="370" rx="18"/>
+    <rect class="zbox" x="40" y="460" width="300" height="370" rx="18"/>
+    <text class="ztitle" x="64" y="496">RAE</text>
+    <text class="zsub" x="112" y="496">the Rust appraiser</text>
+  </g>
+  <g id="chal" class="fx" style="--c: var(--blue)">
+    <rect class="card" x="60" y="518" width="260" height="138" rx="12"/>
+    <text class="lbl b" x="78" y="544">challenge</text>
+    <rect x="196" y="530" width="116" height="20" rx="10" fill="#0c1a33" stroke="#60a5fa"/>
+    <text x="254" y="544" text-anchor="middle" font-size="12" fill="#bfdbfe">900 s · used once</text>
+    <text class="sm" x="78" y="576">nonce</text><text id="chal-n" class="mono" x="138" y="576" font-size="13" fill="#bfdbfe">7B91397B…F8B4DE94</text>
+    <text class="sm" x="78" y="604">session</text><text id="chal-s" class="mono" x="138" y="604" font-size="13" fill="#bfdbfe">20261010T…0d6337a6</text>
+    <text class="sm" x="78" y="632">epoch</text><text id="chal-e" class="mono" x="138" y="632" font-size="13" fill="#bfdbfe">1</text>
+  </g>
+  <g id="runs" class="fx">
+    <rect x="60" y="676" width="260" height="140" rx="12" fill="#0d1427" stroke="#60a5fa" stroke-dasharray="5 4"/>
+    <text class="lbl mono" x="78" y="702" font-size="13.5">runs/&lt;session&gt;/</text>
+  </g>
+  <g id="out1" class="fx"><circle cx="84" cy="726" r="3.5" fill="#34d399"/><text class="mono" x="96" y="730" font-size="13" fill="#d1fae5">session-provenance.json</text></g>
+  <g id="out2" class="fx"><circle cx="84" cy="750" r="3.5" fill="#34d399"/><text class="mono" x="96" y="754" font-size="13" fill="#d1fae5">session-record.trace.json</text></g>
+  <g id="out3" class="fx"><circle cx="84" cy="774" r="3.5" fill="#f472b6"/><text class="mono" x="96" y="778" font-size="13" fill="#fbcfe8">session-record.eat.cbor</text></g>
+  <text id="next" x="78" y="804" font-size="13" fill="#93c5fd">→ next: verify, then OPA decides</text>
+
+  <g id="z-builder" style="--c: var(--green)">
+    <rect id="hl-builder" class="zhl" x="360" y="460" width="560" height="370" rx="18"/>
+    <rect class="zbox" x="360" y="460" width="560" height="370" rx="18"/>
+    <text class="ztitle" x="384" y="496">Session-record builder</text>
+    <text class="zsub" x="900" y="496" text-anchor="end">build.py · gathers and signs, checks nothing</text>
+  </g>
+  <text class="sm" x="378" y="540" letter-spacing=".08em">EVIDENCE</text>
+  <g id="ev0" class="fx"><rect x="378" y="556" width="170" height="28" rx="8" fill="#0d1f1a" stroke="#34d399" stroke-opacity=".7"/><circle cx="392" cy="570" r="3.5" fill="#22d3ee"/><text class="lbl" x="402" y="574" font-size="13">cMCP audit chain</text></g>
+  <g id="ev1" class="fx"><rect x="378" y="592" width="170" height="28" rx="8" fill="#0d1f1a" stroke="#34d399" stroke-opacity=".7"/><circle cx="392" cy="606" r="3.5" fill="#22d3ee"/><text class="lbl" x="402" y="610" font-size="13">cMCP claim</text></g>
+  <g id="ev2" class="fx"><rect x="378" y="628" width="170" height="28" rx="8" fill="#0d1f1a" stroke="#34d399" stroke-opacity=".7"/><circle cx="392" cy="642" r="3.5" fill="#f5a524"/><text class="lbl" x="402" y="646" font-size="13">OpenShell OCSF log</text></g>
+  <g id="ev3" class="fx"><rect x="378" y="664" width="170" height="28" rx="8" fill="#0d1f1a" stroke="#34d399" stroke-opacity=".7"/><circle cx="392" cy="678" r="3.5" fill="#f5a524"/><text class="lbl" x="402" y="682" font-size="13">OpenShell policy</text></g>
+  <g id="ev4" class="fx"><rect x="378" y="700" width="170" height="28" rx="8" fill="#0d1f1a" stroke="#34d399" stroke-opacity=".7"/><circle cx="392" cy="714" r="3.5" fill="#34d399"/><text class="lbl" x="402" y="718" font-size="13">result.txt</text></g>
+
+  <g style="--c: var(--green)">
+    <path id="h0" class="draw glowline" pathLength="1" d="M548 570H566"/>
+    <path id="h1" class="draw glowline" pathLength="1" d="M548 606H566"/>
+    <path id="h2" class="draw glowline" pathLength="1" d="M548 642H566"/>
+    <path id="h3" class="draw glowline" pathLength="1" d="M548 678H566"/>
+    <path id="h4" class="draw glowline" pathLength="1" d="M548 714H566"/>
+    <path id="a-rec" class="draw glowline" pathLength="1" d="M732 626H750"/>
+    <path id="a-dig" class="draw glowline" pathLength="1" d="M828 732V746"/>
+  </g>
+
+  <g id="stmt" class="fx" style="--c: var(--green)">
+    <rect class="card" x="566" y="520" width="166" height="212" rx="10"/>
+    <text class="lbl b" x="580" y="540">statement</text>
+    <text class="sm mono" x="580" y="555" style="font-size:10.5px">session-provenance.json</text>
+  </g>
+  <text id="s0" class="mono" x="580" y="574" font-size="12.5" fill="#a7f3d0">sha256 3f9a…c21e</text>
+  <text id="s1" class="mono" x="580" y="610" font-size="12.5" fill="#a7f3d0">sha256 b7d0…19a4</text>
+  <text id="s2" class="mono" x="580" y="646" font-size="12.5" fill="#a7f3d0">sha256 5e21…f07b</text>
+  <text id="s3" class="mono" x="580" y="682" font-size="12.5" fill="#a7f3d0">sha256 c88e…2d13</text>
+  <text id="s4" class="mono" x="580" y="718" font-size="12.5" fill="#a7f3d0">sha256 0a6f…94be</text>
+
+  <g id="rec" class="fx" style="--c: var(--green)">
+    <rect id="rec-box" class="card" x="750" y="520" width="156" height="212" rx="10"/>
+    <text class="lbl b" x="764" y="540">TRACE record</text>
+    <text class="sm" x="892" y="540" text-anchor="end" font-size="11.5">v0.2</text>
+  </g>
+  <rect id="rec-hl" class="zhl" style="--c: var(--pink)" x="750" y="520" width="156" height="212" rx="10"/>
+  <text id="r0" class="sm" x="764" y="566" style="fill:#c3cbdd">nonce · session · epoch</text>
+  <text id="r1" class="sm" x="764" y="590" style="fill:#c3cbdd">image digest</text>
+  <text id="r2" class="sm" x="764" y="614" style="fill:#c3cbdd">policy hash</text>
+  <text id="r3" class="sm" x="764" y="638" style="fill:#c3cbdd">audit tip · 2 calls</text>
+  <text id="r4" class="sm" x="764" y="662" style="fill:#c3cbdd">statement hash</text>
+  <text id="r5" class="sm" x="764" y="686" style="fill:#c3cbdd">cnf: slot 2 key</text>
+  <text id="r6" class="sm" x="764" y="712">signature —</text>
+  <g id="r6ok" class="fx"><rect x="758" y="698" width="140" height="22" rx="11" fill="#2a0f22" stroke="#f472b6"/><text x="828" y="713" text-anchor="middle" font-size="12.5" fill="#fbcfe8">signature ✓ ES256</text></g>
+
+  <g id="dig" class="fx" style="--c: var(--green)">
+    <rect class="card" x="566" y="746" width="340" height="70" rx="10"/>
+    <text class="sm" x="582" y="768" style="fill:#c3cbdd">D = SHA-256( RFC 8785 record )</text>
+  </g>
+  <text id="dig-hex" class="mono b" x="582" y="798" font-size="14" fill="#f9a8d4">9F86D081884C7D65…B0F00A08</text>
+  <g id="eat-badge" class="fx">
+    <rect x="808" y="755" width="90" height="52" rx="9" fill="#2a0f22" stroke="#f472b6"/>
+    <text x="853" y="777" text-anchor="middle" font-size="13" fill="#fbcfe8">device EAT</text>
+    <text x="853" y="795" text-anchor="middle" font-size="12" fill="#f9a8d4">slot 0 ✓</text>
+  </g>
+
+  <g id="z-board" style="--c: var(--pink)">
+    <rect id="hl-board" class="zhl" x="960" y="460" width="600" height="370" rx="18"/>
+    <rect class="zbox" x="960" y="460" width="600" height="370" rx="18"/>
+    <text class="ztitle" x="984" y="496">Signing board</text>
+    <text class="zsub" x="1540" y="496" text-anchor="end">Arduino UNO R4 WiFi + ECC608 Trust Click</text>
+  </g>
+  <rect x="980" y="510" width="560" height="68" rx="10" fill="#05080f" stroke="#f472b6" stroke-opacity=".35"/>
+  <g id="pr-usb" class="proto-pill"><rect x="972" y="580" width="262" height="15" rx="7.5" stroke="#f472b6"/><text x="1103" y="591" font-size="11.5" fill="#fbcfe8">USB serial · 115200 8N1 · one line each</text></g>
+  <text id="tq1" class="mono" x="996" y="540" font-size="13" fill="#86efac">&gt; SIGN_TRACE TRACE1 7B91…DE94 20261010T181350Z-0d6337a6 1 9F86…0A08</text>
+  <text id="ta1" class="mono" x="996" y="564" font-size="13" fill="#f9a8d4">&lt; OK 1C44…  (r‖s, 64 bytes)</text>
+  <text id="tq2" class="mono" x="996" y="540" font-size="13" fill="#86efac">&gt; SIGN_EAT EAT1 7B91…DE94 20261010T181350Z-0d6337a6 1 9F86…0A08</text>
+  <text id="ta2" class="mono" x="996" y="564" font-size="13" fill="#f9a8d4">&lt; OK 8478…  (COSE_Sign1, about 310 bytes)</text>
+
+  <rect x="1000" y="596" width="240" height="220" rx="12" fill="#0b2622" stroke="#1f5c52"/>
+  <g fill="#1f5c52"><rect x="1030" y="604" width="6" height="10"/><rect x="1042" y="604" width="6" height="10"/><rect x="1054" y="604" width="6" height="10"/><rect x="1066" y="604" width="6" height="10"/><rect x="1150" y="604" width="6" height="10"/><rect x="1162" y="604" width="6" height="10"/><rect x="1174" y="604" width="6" height="10"/><rect x="1186" y="604" width="6" height="10"/><rect x="1198" y="604" width="6" height="10"/></g>
+  <rect x="988" y="640" width="26" height="30" rx="3" fill="#6b7280" stroke="#9ca3af"/>
+  <rect id="chip-hl" x="1072" y="620" width="96" height="96" rx="10" fill="#f472b6" filter="url(#glow)" opacity="0"/>
+  <g stroke="#9ca3af" stroke-width="2">
+    <path d="M1090 622v-6M1104 622v-6M1118 622v-6M1132 622v-6M1146 622v-6M1090 714v6M1104 714v6M1118 714v6M1132 714v6M1146 714v6"/>
+  </g>
+  <rect x="1078" y="622" width="84" height="92" rx="6" fill="#111318" stroke="#4b5563"/>
+  <text x="1120" y="666" text-anchor="middle" font-size="14" font-weight="700" fill="#e5e7eb">ECC608</text>
+  <text x="1120" y="684" text-anchor="middle" font-size="11.5" fill="#9ca3af" class="mono">I²C · 0x36</text>
+
+  <rect id="slot2-lit" x="1016" y="730" width="208" height="26" rx="13" fill="#f472b6" filter="url(#glow)"/>
+  <rect x="1016" y="730" width="208" height="26" rx="13" fill="#1a1020" stroke="#f472b6" stroke-opacity=".6"/>
+  <text x="1120" y="747" text-anchor="middle" font-size="12.5" fill="#fbcfe8">ECC608 slot 2 · record key</text>
+  <rect id="slot0-lit" x="1016" y="764" width="208" height="26" rx="13" fill="#f472b6" filter="url(#glow)"/>
+  <rect x="1016" y="764" width="208" height="26" rx="13" fill="#1a1020" stroke="#f472b6" stroke-opacity=".6"/>
+  <text x="1120" y="781" text-anchor="middle" font-size="12.5" fill="#fbcfe8">ECC608 slot 0 · EAT key</text>
+  <text x="1012" y="808" font-size="11" fill="#3f8f80">private keys never leave the chip</text>
+
+  <g id="eat" class="fx" style="--c: var(--pink)">
+    <rect class="card" x="1260" y="596" width="280" height="220" rx="12"/>
+    <text class="lbl b" x="1276" y="618">EAT claims</text>
+    <text class="sm" x="1362" y="618" font-size="11.5">built on the board</text>
+  </g>
+  <g font-size="12">
+    <g id="c0"><text class="sm mono" x="1276" y="642" font-size="11.5">10</text><text class="lbl" x="1324" y="642" font-size="12.5">eat_nonce</text><text class="mono" x="1420" y="642" fill="#fbcfe8">7B91…DE94</text></g>
+    <g id="c1"><text class="sm mono" x="1276" y="661" font-size="11.5">265</text><text class="lbl" x="1324" y="661" font-size="12.5">eat_profile</text><text class="mono" x="1420" y="661" fill="#fbcfe8">urn:uuid:fbbe…</text></g>
+    <g id="c2"><text class="sm mono" x="1276" y="680" font-size="11.5">270</text><text class="lbl" x="1324" y="680" font-size="12.5">swname</text><text class="mono" x="1420" y="680" fill="#fbcfe8">trace_signer</text></g>
+    <g id="c3"><text class="sm mono" x="1276" y="699" font-size="11.5">271</text><text class="lbl" x="1324" y="699" font-size="12.5">swversion</text><text class="mono" x="1420" y="699" fill="#fbcfe8">["3"]</text></g>
+    <g id="c4"><text class="sm mono" x="1276" y="718" font-size="11.5">-70001</text><text class="lbl" x="1324" y="718" font-size="12.5">session id</text><text class="mono" x="1420" y="718" fill="#fbcfe8">2026…0d6337a6</text></g>
+    <g id="c5"><text class="sm mono" x="1276" y="737" font-size="11.5">-70002</text><text class="lbl" x="1324" y="737" font-size="12.5">epoch</text><text class="mono" x="1420" y="737" fill="#fbcfe8">1</text></g>
+    <g id="c6"><text class="sm mono" x="1276" y="756" font-size="11.5">-70003</text><text class="lbl" x="1324" y="756" font-size="12.5">record digest</text><text class="mono" x="1420" y="756" fill="#fbcfe8">D 9F86…0A08</text></g>
+    <g id="c7"><text class="sm mono" x="1276" y="775" font-size="11.5">-70004</text><text class="lbl" x="1324" y="775" font-size="12.5">device serial</text><text class="mono" x="1420" y="775" fill="#fbcfe8">read from chip</text></g>
+  </g>
+  <text id="eat-foot" class="sm mono" x="1276" y="802" style="font-size:11px">COSE_Sign1 · ES256 · kid = SHA-256(X‖Y)</text>
+  <g id="eat-seal" class="fx">
+    <circle cx="1526" cy="606" r="26" fill="#2a0f22" stroke="#f472b6" stroke-width="2"/>
+    <text x="1526" y="603" text-anchor="middle" font-size="11" fill="#fbcfe8">signed</text>
+    <text x="1526" y="616" text-anchor="middle" font-size="11" fill="#f9a8d4">slot 0</text>
+  </g>
+
+  <path id="cable" d="M906 781C950 781 945 655 988 655" fill="none" stroke="#2b3756" stroke-width="6" stroke-linecap="round"/>
+  <path d="M906 781C950 781 945 655 988 655" fill="none" stroke="#f472b6" stroke-opacity=".35" stroke-width="1.5"/>
+
+  <!-- ===== Moving tokens ===== -->
+  <g id="pk1" class="pk fx"><rect x="-82" y="-13" width="164" height="26" rx="13" fill="#0c2230" stroke="#22d3ee"/><text fill="#a5f3fc">tools/call · read_file</text></g>
+  <g id="pk1r" class="pk fx"><rect x="-70" y="-13" width="140" height="26" rx="13" fill="#1a1433" stroke="#a78bfa"/><text fill="#ddd6fe">← file contents</text></g>
+  <g id="pk2" class="pk fx"><rect x="-82" y="-13" width="164" height="26" rx="13" fill="#0c2230" stroke="#22d3ee"/><text fill="#a5f3fc">tools/call · write_file</text></g>
+  <g id="pk2r" class="pk fx"><rect x="-50" y="-13" width="100" height="26" rx="13" fill="#1a1433" stroke="#a78bfa"/><text fill="#ddd6fe">← written</text></g>
+  <g id="ghost" class="pk fx"><rect x="836" y="768" width="140" height="26" rx="13" fill="#0c1a33" stroke="#60a5fa"/><text x="906" y="781" fill="#bfdbfe">challenge.json</text></g>
+  <g id="pkc1" class="pk fx"><rect x="-34" y="-12" width="68" height="24" rx="12" fill="#0d1f1a" stroke="#34d399"/><text fill="#a7f3d0">D + chal</text></g>
+  <g id="pkc1r" class="pk fx"><rect x="-26" y="-12" width="52" height="24" rx="12" fill="#2a0f22" stroke="#f472b6"/><text fill="#fbcfe8">r‖s</text></g>
+  <g id="pkc2" class="pk fx"><rect x="-34" y="-12" width="68" height="24" rx="12" fill="#0d1f1a" stroke="#34d399"/><text fill="#a7f3d0">D + chal</text></g>
+  <g id="pkc2r" class="pk fx"><rect x="-26" y="-12" width="52" height="24" rx="12" fill="#2a0f22" stroke="#f472b6"/><text fill="#fbcfe8">EAT</text></g>
+</svg>
+  </main>
+
+  <footer>
+    <div class="num" id="num">1<small>/9</small></div>
+    <div class="cap"><h2 id="cap-t"></h2><p id="cap-b"></p></div>
+    <div class="wire"><div class="proto" id="w-proto"></div><pre id="w-body"></pre></div>
+    <div class="bar">
+      <div class="chips" id="chips"></div>
+      <input id="scrub" type="range" min="0" max="70" step="0.01" value="0">
+      <div class="hint">Space play/pause · ← → step · S pause after each step · click a box to zoom in, again or Esc to zoom out · F full screen · Values shown are illustrative.</div>
+    </div>
+  </footer>
+</div>
+
+<script>
+const scenes = [
+  { s: 0, e: 6, chip: 'Challenge', t: 'The RAE opens the session',
+    b: 'The appraiser issues a fresh challenge: a 32-byte nonce, the session id and the recovery epoch. It is valid for 900 s and can be used once.' },
+  { s: 6, e: 12, chip: 'Containment', t: 'The agent is contained',
+    b: 'The agent runs in a default-deny OpenShell sandbox: no network, no host files. Its only exit is the cMCP gateway. OpenShell keeps its own log and the policy it enforced.' },
+  { s: 12, e: 21, chip: 'read_file', t: 'Every action goes through the gateway',
+    b: 'The agent asks for read_file. cMCP checks the call against its Cedar policy, appends an entry to its hash-linked audit chain, and forwards it to the MCP server.' },
+  { s: 21, e: 28, chip: 'write_file', t: 'The result is written',
+    b: 'write_file takes the same path. result.txt appears in the workspace, and the audit chain grows by one entry linked to the one before.' },
+  { s: 28, e: 36, chip: 'Collect', t: 'Evidence is collected from outside the sandbox',
+    b: 'The session ends. On the host, the builder gathers the cMCP audit chain and claim, the OpenShell OCSF log and effective policy, and result.txt. The agent touches none of it.' },
+  { s: 36, e: 45, chip: 'Record', t: 'Statement, TRACE record, digest',
+    b: 'The statement lists every evidence file by SHA-256. The TRACE record binds the statement, the challenge and the audit chain tip. Its RFC 8785 canonical form is hashed into the digest D.' },
+  { s: 45, e: 53, chip: 'SIGN_TRACE', t: 'The ECC608 signs the record',
+    b: 'Over USB serial the builder sends the challenge and D. The board checks the fields, signs D with the record key in ECC608 slot 2 (ES256) and returns the 64-byte signature.' },
+  { s: 53, e: 62, chip: 'SIGN_EAT', t: 'The board builds and signs the EAT',
+    b: 'For the same challenge and D, the board builds the EAT claims itself and signs the COSE_Sign1 with the EAT key in ECC608 slot 0. The host cannot add anything to what is signed.' },
+  { s: 62, e: 70, chip: 'Hand-off', t: 'The signed evidence goes to the RAE',
+    b: 'The builder writes the statement, the signed record and the EAT together, and checks nothing. The RAE verifies them next and its OPA policy decides the outcome.',
+    note: 'TRACE Level 0-compatible evidence with an ECC608-protected signing identity. The board signs what the host sends; it does not measure the Mac.' },
+];
+const END = scenes.at(-1).e;
+
+// What travels on each link, shown in the panel beside the caption.
+const wires = [
+  { at: 0, c: 'var(--blue)', p: 'RAE → run directory <span>· command line, JSON on stdout</span>',
+    b: `$ rae session open --agent gateway-fixture      <i># saved unchanged as challenge.json</i>
+{"agent":"gateway-fixture","epoch":1,"issued_at":…,"expires_at":… <i>(+900 s)</i>,
+ "nonce":"7b91…de94 <i>(32 bytes)</i>","session":"20261010T181350Z-0d6337a6"}` },
+  { at: 6, c: 'var(--amber)', p: 'OpenShell egress rule <span>· the sandbox\'s only network policy</span>',
+    b: `endpoint  host.lima.internal:8443  path /mcp   <i># Colima forwards to the Mac's 127.0.0.1</i>
+protocol  mcp · method tools/call · tool read_file | write_file
+binary    /usr/bin/python3.12          files: Landlock` },
+  { at: 12, c: 'var(--cyan)', p: 'Agent → cMCP <span>· HTTP POST, JSON-RPC 2.0</span>',
+    b: `POST http://host.lima.internal:8443/mcp   Content-Type: application/json
+{"jsonrpc":"2.0","id":1,"method":"<b>tools/call</b>","params":{"name":"<b>read_file</b>",
+ "arguments":{"path":"input.txt"},"_cmcp":{"session_id":…,"workflow_id":"gateway-fixture"}}}` },
+  { at: 14, c: 'var(--cyan)', p: 'Inside cMCP <span>· policy decision, then audit</span>',
+    b: `Cedar   permit, rule "read-input": workflow gateway-fixture and path == "input.txt"
+audit   #1 tool_call · read_file · policy_decision allow
+        prev_entry_hash = hash of #0 session_start  <i># each entry names the one before</i>` },
+  { at: 15.3, c: 'var(--violet)', p: 'cMCP → MCP server <span>· JSON-RPC 2.0 over stdio, one message per line</span>',
+    b: `cMCP starts tool_server.py from the tool catalog (transport: stdio)
+→ {"jsonrpc":"2.0","id":…,"method":"tools/call",
+   "params":{"name":"read_file","arguments":{"path":"input.txt"}}}
+  the server opens gateway/workspace/input.txt  <i># paths outside the workspace are refused</i>` },
+  { at: 17.6, c: 'var(--violet)', p: 'Reply <span>· back over stdio, then as the HTTP response body</span>',
+    b: `← {"jsonrpc":"2.0","id":1,"result":{"content":[{"type":"text","text":"<i>&lt;input.txt&gt;</i>"}],
+     "isError":false}}
+Cedar checks the response too (rule "responses-for-gateway-fixture")` },
+  { at: 21, c: 'var(--cyan)', p: 'Agent → cMCP <span>· HTTP POST, JSON-RPC 2.0</span>',
+    b: `POST http://host.lima.internal:8443/mcp
+{"jsonrpc":"2.0","id":2,"method":"<b>tools/call</b>","params":{"name":"<b>write_file</b>",
+ "arguments":{"path":"result.txt","content":"lines=… words=… sha256=…"},"_cmcp":{…}}}` },
+  { at: 23, c: 'var(--cyan)', p: 'Inside cMCP <span>· permit, audit, forward over stdio</span>',
+    b: `Cedar   permit, rule "write-result": path == "result.txt"
+audit   #2 tool_call · write_file · prev_entry_hash = hash of #1
+→ stdio  {"jsonrpc":"2.0","method":"tools/call","params":{"name":"write_file",…}}` },
+  { at: 25.9, c: 'var(--violet)', p: 'Reply <span>· stdio, then HTTP</span>',
+    b: `← {"jsonrpc":"2.0","id":2,"result":{"content":[{"type":"text","text":"written 89 bytes"}],
+     "isError":false}}` },
+  { at: 28, c: 'var(--green)', p: 'Collection on the host <span>· loopback HTTP, OpenShell CLI, file copy</span>',
+    b: `cMCP        POST /sessions/{sid}/close            → cmcp-claim.json
+            GET  /audit/export?session_id={sid}   → cmcp-audit.json   <i># 127.0.0.1:8443</i>
+OpenShell   openshell policy get --full; the OCSF log read with docker exec
+result.txt  copied from gateway/workspace
+<i># closing the session adds #3 session_end, the chain tip</i>` },
+  { at: 36, c: 'var(--green)', p: 'Builder <span>· local computation, no network</span>',
+    b: `statement  session-provenance.json: each evidence file with its SHA-256
+record     TRACE v0.2 JSON, "cnf" = the slot 2 public key (JWK), "signature" absent
+D          = SHA-256( RFC 8785 canonical JSON of the record )` },
+  { at: 45, c: 'var(--pink)', p: 'Builder → board <span>· USB serial, 115200 8N1, one ASCII line each way</span>',
+    b: `<b>&gt; SIGN_TRACE TRACE1 &lt;nonce 64 hex&gt; &lt;session&gt; &lt;epoch&gt; &lt;D 64 hex&gt;</b>
+  the board checks every field, refuses a repeated nonce (ERR 8) or a lower epoch (ERR 9)` },
+  { at: 47.8, c: 'var(--pink)', p: 'Firmware → ECC608 <span>· I²C, address 0x36 (ArduinoECCX08)</span>',
+    b: `Random 0x1B → Nonce 0x16 mode 0x03 (D into TempKey) → Sign 0x41 mode 0x80, key 2
+the private key never leaves the chip; the host cannot choose the slot or the command` },
+  { at: 49.2, c: 'var(--pink)', p: 'Board → builder <span>· USB serial</span>',
+    b: `<i>&lt; OK &lt;128 hex&gt;</i>   ES256 signature r‖s (64 bytes), written into the record's "signature"` },
+  { at: 53, c: 'var(--pink)', p: 'Builder → board <span>· USB serial, same challenge and D</span>',
+    b: `<b>&gt; SIGN_EAT EAT1 &lt;nonce&gt; &lt;session&gt; &lt;epoch&gt; &lt;D&gt;</b>
+  the host sends only these four values; the board builds everything that is signed` },
+  { at: 55.1, c: 'var(--pink)', p: 'On the board <span>· CBOR (RFC 8949), EAT (RFC 9711), COSE (RFC 9052)</span>',
+    b: `claims  CBOR map of 8 in canonical order:
+        nonce, profile, swname, swversion, session, epoch, D, serial
+signed  Sig_structure ["Signature1", protected {alg -7, kid}, h'', payload], SHA-256 in firmware
+I²C     Random → Nonce (hash into TempKey) → Sign 0x41, key 0` },
+  { at: 59.5, c: 'var(--pink)', p: 'Board → builder <span>· USB serial</span>',
+    b: `<i>&lt; OK &lt;hex&gt;</i>   COSE_Sign1 [protected, {}, payload, signature], at most 340 bytes
+saved as received: session-record.eat.cbor` },
+  { at: 62, c: 'var(--blue)', p: 'Hand-off <span>· files on disk, then the RAE\'s command line</span>',
+    b: `runs/&lt;session&gt;/  session-provenance.json · session-record.trace.json · session-record.eat.cbor
+$ rae appraise runs/&lt;session&gt;    <i># verifies, then OPA decides → appraisal.json</i>` },
+];
+
+// ---- tiny seekable timeline: every value is a function of t ----
+const EASE = {
+  linear: p => p,
+  inOut: p => p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2,
+  out: p => 1 - Math.pow(1 - p, 3),
+  back: p => 1 + 2.70158 * Math.pow(p - 1, 3) + 1.70158 * Math.pow(p - 1, 2),
+};
+const tracks = new Map();
+function add(id, prop, start, dur, from, to, ease = 'inOut', extra = {}) {
+  const el = document.getElementById(id);
+  if (!el) throw new Error('missing #' + id);
+  if (prop === 'type' && el.dataset.text === undefined) el.dataset.text = el.textContent;
+  if (prop === 's' || prop === 'along') el.classList.add('fx');  // scale about its own centre
+  if (!tracks.has(el)) tracks.set(el, {});
+  (tracks.get(el)[prop] ??= []).push({ start, dur, from, to, ease: EASE[ease], ...extra });
+}
+const fadeIn = (id, t, d = .5) => add(id, 'opacity', t, d, 0, 1);
+const fadeOut = (id, t, d = .5) => add(id, 'opacity', t, d, 1, 0);
+const fadeTo = (id, t, from, to, d = .5) => add(id, 'opacity', t, d, from, to);
+const pop = (id, t, d = .55) => { fadeIn(id, t, d * .6); add(id, 's', t, d, .6, 1, 'back'); };
+const draw = (id, t, d = .6) => add(id, 'draw', t, d, 0, 1);
+const type = (id, t, d) => add(id, 'type', t, d, 0, 1, 'linear');
+const glow = (id, t0, t1) => { fadeIn(id, t0, .6); fadeOut(id, t1 - .6, .6); };
+const pulse = (id, t, n, per = .5) => { for (let i = 0; i < n; i++) { add(id, 'opacity', t + i * per, per / 2, 0, .9); add(id, 'opacity', t + i * per + per / 2, per / 2, .9, 0); } };
+function travel(id, pathId, t, d, rev = false) {
+  add(id, 'opacity', t, .2, 0, 1);
+  add(id, 'along', t, d, rev ? 1 : 0, rev ? 0 : 1, 'inOut', { path: document.getElementById(pathId) });
+  add(id, 'opacity', t + d - .15, .25, 1, 0);
+}
+const fly = (id, t, d, from, to, lift = 60) => { fadeIn(id, t, .3); add(id, 'fly', t, d, 0, 1, 'inOut', { fly: [...from, ...to, lift] }); };
+
+function render(t) {
+  for (const [el, props] of tracks) {
+    let x = 0, y = 0, s = 1, moved = false;
+    for (const prop in props) {
+      const list = props[prop];
+      let tr = list[0], k = 0;
+      if (t >= tr.start) {
+        for (const c of list) if (c.start <= t) tr = c;
+        k = tr.ease(tr.dur ? Math.min(1, (t - tr.start) / tr.dur) : 1);
+      }
+      const v = tr.from + (tr.to - tr.from) * k;
+      if (prop === 'opacity') el.style.opacity = v;
+      else if (prop === 'draw') el.style.strokeDashoffset = 1 - v;
+      else if (prop === 'type') el.textContent = el.dataset.text.slice(0, Math.round(v * el.dataset.text.length));
+      else if (prop === 's') { s = v; moved = true; }
+      else if (prop === 'along') { const p = tr.path.getPointAtLength(v * tr.path.getTotalLength()); x = p.x; y = p.y; moved = true; }
+      else if (prop === 'fly') {
+        const [x0, y0, x1, y1, lift] = tr.fly, cx = (x0 + x1) / 2, cy = Math.min(y0, y1) - lift;
+        const a = (1 - v) ** 2, b = 2 * (1 - v) * v, c = v * v;
+        x = a * x0 + b * cx + c * x1 - x1; y = a * y0 + b * cy + c * y1 - y1; moved = true;
+      }
+    }
+    if (moved) el.style.transform = `translate(${x}px, ${y}px) scale(${s})`;
+  }
+}
+
+// ---- the story ----
+['z-sandbox', 'z-gateway', 'z-mcp', 'z-ws', 'z-rae', 'z-builder', 'z-board'].forEach((z, i) => fadeIn(z, i * .12, .7));
+['bus-a', 'bus-b', 'bus-r1', 'bus-r2', 'divider', 'divider-lbl', 'cable'].forEach(id => fadeIn(id, .8, .8));
+['hl-sandbox', 'hl-gateway', 'hl-mcp', 'hl-rae', 'hl-builder', 'hl-board', 'cedar-hl', 'read-hl', 'write-hl',
+ 'rec-hl', 'chip-hl', 'slot2-lit', 'slot0-lit'].forEach(id => add(id, 'opacity', 0, 0, 0, 0));
+
+// 1 challenge
+glow('hl-rae', 1.4, 6);
+pop('chal', 1.8);
+type('chal-n', 2.3, .9); type('chal-s', 3.0, .9); type('chal-e', 3.7, .2);
+
+// 2 containment
+glow('hl-sandbox', 6, 12.5);
+pop('agent', 6.3);
+pop('deny-net', 7.4); pop('deny-fs', 7.9);
+fadeIn('port', 8.8, .6); fadeIn('port-lbl', 9.0);
+pop('doc-ocsf', 10.0); pop('doc-pol', 10.4);
+
+// 3 read_file
+fadeIn('cedar-wait', 11.5, .4);
+glow('hl-gateway', 12, 28);
+travel('pk1', 'bus-a', 12.3, 1.7);
+pulse('cedar-hl', 14.0, 2, .45);
+fadeOut('cedar-wait', 14.5, .2); fadeIn('cedar-ok', 14.6, .3);
+pop('blk1', 15.0);
+travel('pk1', 'bus-b', 15.3, 1.3);
+glow('hl-mcp', 15.8, 28);
+fadeIn('read-hl', 16.5, .4); draw('ln-read', 16.7, .5); fadeOut('read-hl', 19.5);
+travel('pk1r', 'bus-r1', 17.6, 2.6);
+fadeOut('cedar-ok', 20.3, .3); fadeIn('cedar-wait', 20.4, .3);
+
+// 4 write_file
+travel('pk2', 'bus-a', 21.1, 1.5);
+pulse('cedar-hl', 22.6, 2, .4);
+fadeOut('cedar-wait', 23.0, .2); fadeIn('cedar-ok', 23.1, .3);
+draw('link1', 23.3, .4); pop('blk2', 23.5);
+travel('pk2', 'bus-b', 23.8, 1.2);
+fadeIn('write-hl', 25.0, .4); draw('ln-write', 25.1, .5); pop('f-result', 25.5); fadeOut('write-hl', 27.4);
+travel('pk2r', 'bus-r2', 25.9, 1.9);
+fadeOut('cedar-ok', 27.5, .3); fadeIn('cedar-wait', 27.6, .3);
+
+// 5 collect from outside
+fadeTo('agent', 28.3, 1, .3, .8); fadeTo('port', 28.3, 1, .25, .8); fadeTo('port-lbl', 28.3, 1, .3, .8);
+pop('closed', 28.6);
+pop('claim', 28.8); pop('tip', 28.9);
+glow('hl-builder', 28.6, 45);
+fly('ev0', 29.4, 1.5, [729, 332], [463, 570], 30);
+fly('ev1', 29.9, 1.5, [845, 89], [463, 606], 20);
+fly('ev2', 30.4, 1.4, [144, 398], [463, 642], 40);
+fly('ev3', 30.9, 1.4, [320, 398], [463, 678], 40);
+fly('ev4', 31.4, 1.9, [1475, 227], [463, 714], 60);
+
+// 6 statement, record, digest
+pop('stmt', 36.2);
+for (let i = 0; i < 5; i++) { draw('h' + i, 36.7 + i * .5, .3); type('s' + i, 36.8 + i * .5, .45); }
+draw('a-rec', 39.4, .3);
+pop('rec', 39.6);
+for (let i = 0; i < 7; i++) fadeIn('r' + i, 40.0 + i * .25, .35);
+draw('a-dig', 42.2, .3);
+pop('dig', 42.4);
+type('dig-hex', 43.0, 1.4);
+
+// 7 SIGN_TRACE
+glow('hl-board', 45, 62);
+fly('ghost', 45.2, 1.4, [190, 590], [906, 781], 80);
+fadeOut('ghost', 46.6, .3);
+type('tq1', 45.8, 1.6);
+travel('pkc1', 'cable', 46.7, 1.1);
+pulse('chip-hl', 47.8, 3, .45);
+fadeIn('slot2-lit', 47.9, .3); fadeOut('slot2-lit', 50.6, .6);
+type('ta1', 49.2, .8);
+travel('pkc1r', 'cable', 49.6, 1.1, true);
+fadeOut('r6', 50.7, .2); pop('r6ok', 50.8);
+pulse('rec-hl', 50.8, 2, .5);
+
+// 8 SIGN_EAT
+fadeOut('tq1', 53.0, .3); fadeOut('ta1', 53.0, .3);
+type('tq2', 53.3, 1.5);
+travel('pkc2', 'cable', 54.0, 1.1);
+pop('eat', 55.1);
+for (let i = 0; i < 8; i++) fadeIn('c' + i, 55.5 + i * .28, .3);
+fadeIn('eat-foot', 57.9, .4);
+pulse('chip-hl', 58.3, 2, .45);
+fadeIn('slot0-lit', 58.3, .3); fadeOut('slot0-lit', 61.0, .6);
+pop('eat-seal', 59.2);
+type('ta2', 59.5, .8);
+travel('pkc2r', 'cable', 60.0, 1.1, true);
+pop('eat-badge', 61.1);
+
+// 9 hand-off
+glow('hl-rae', 62, 70);
+pop('runs', 62.4);
+fly('out1', 62.9, 1.3, [649, 626], [190, 726], 40);
+fly('out2', 63.4, 1.3, [828, 626], [190, 750], 40);
+fly('out3', 63.9, 1.3, [853, 781], [190, 774], 30);
+fadeIn('next', 65.6, .6);
+
+// Click a box to see it large; click again or press Esc to go back.
+const svgEl = document.querySelector('svg');
+const FULL = [0, 0, 1600, 840], PAD = 30;
+let view = FULL, zoomed = false, zoomAnim = 0;
+const zones = [...document.querySelectorAll('g[id^="z-"] .zbox')].map(r => {
+  const b = r.getBBox();
+  return [b.x - PAD, b.y - PAD, b.width + 2 * PAD, b.height + 2 * PAD];
+});
+function zoomTo(target) {
+  const from = view, start = performance.now();
+  zoomed = target !== FULL;
+  svgEl.style.cursor = zoomed ? 'zoom-out' : 'zoom-in';
+  cancelAnimationFrame(zoomAnim);
+  const step = now => {
+    const k = EASE.inOut(Math.min(1, (now - start) / 450));
+    view = from.map((a, i) => a + (target[i] - a) * k);
+    svgEl.setAttribute('viewBox', view.join(' '));
+    if (k < 1) zoomAnim = requestAnimationFrame(step);
+  };
+  zoomAnim = requestAnimationFrame(step);
+}
+svgEl.style.cursor = 'zoom-in';
+svgEl.addEventListener('click', e => {
+  if (zoomed) return zoomTo(FULL);
+  const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(svgEl.getScreenCTM().inverse());
+  const z = zones.find(([x, y, w, h]) => p.x >= x + PAD && p.x <= x + w - PAD && p.y >= y + PAD && p.y <= y + h - PAD);
+  if (z) zoomTo(z);
+});
+const fullscreen = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+
+// ---- playback ----
+const $ = id => document.getElementById(id);
+let t = 0, playing = true, stepMode = false, speed = 1, last = null;
+const chips = scenes.map((sc, i) => {
+  const b = document.createElement('button');
+  b.textContent = `${i + 1} ${sc.chip}`;
+  b.onclick = () => seek(sc.s, true);
+  $('chips').append(b);
+  return b;
+});
+const sceneIndex = () => Math.max(0, scenes.findIndex(sc => t > sc.s && t <= sc.e));
+let shown = -1, shownWire = null;
+function paint() {
+  render(t);
+  const i = sceneIndex(), sc = scenes[i];
+  if (i !== shown) {
+    shown = i;
+    $('num').innerHTML = `${i + 1}<small>/${scenes.length}</small>`;
+    $('cap-t').textContent = sc.t;
+    $('cap-b').innerHTML = sc.b + (sc.note ? `<br><span class="note">${sc.note}</span>` : '');
+    chips.forEach((c, j) => c.classList.toggle('active', j === i));
+  }
+  const w = wires.findLast(x => t > x.at) ?? wires[0];
+  if (w !== shownWire) {
+    shownWire = w;
+    $('w-proto').innerHTML = w.p; $('w-proto').style.color = w.c;
+    $('w-body').innerHTML = w.b;
+  }
+  $('scrub').value = t;
+  $('b-play').textContent = playing ? 'Pause' : (t >= END ? 'Replay' : 'Play');
+}
+function seek(to, play = playing) { t = Math.max(0, Math.min(END, to)); playing = play; paint(); }
+function toggle() { if (t >= END) t = 0; playing = !playing; paint(); }
+function next() { const i = sceneIndex(); seek(i + 1 < scenes.length ? scenes[i + 1].s : END, true); }
+function prev() { const i = sceneIndex(); seek(t - scenes[i].s > 1.2 || i === 0 ? scenes[i].s : scenes[i - 1].s, true); }
+function frame(now) {
+  const dt = last === null ? 0 : (now - last) / 1000;
+  last = now;
+  if (playing) {
+    const before = t;
+    t = Math.min(END, t + dt * speed);
+    const stop = stepMode && scenes.find(sc => before < sc.e && t >= sc.e);
+    if (stop) { t = stop.e; playing = false; }
+    if (t >= END) playing = false;
+    paint();
+  }
+  requestAnimationFrame(frame);
+}
+$('b-play').onclick = toggle;
+$('b-full').onclick = fullscreen;
+$('b-next').onclick = next;
+$('b-prev').onclick = prev;
+$('b-step').onclick = () => { stepMode = !stepMode; $('b-step').classList.toggle('on', stepMode); };
+$('b-speed').onchange = e => { speed = +e.target.value; };
+$('scrub').oninput = e => seek(+e.target.value, false);
+addEventListener('keydown', e => {
+  if (e.target.tagName === 'SELECT') return;
+  if (e.key === ' ' || e.key === 'k') { e.preventDefault(); toggle(); }
+  else if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); next(); }
+  else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); prev(); }
+  else if (e.key === 'Escape' && zoomed) zoomTo(FULL);
+  else if (e.key === 'Home') seek(0, true);
+  else if (e.key === 's') $('b-step').click();
+  else if (e.key === 'f') fullscreen();
+});
+paint();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
